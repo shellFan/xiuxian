@@ -4004,103 +4004,158 @@ function renderCave() {
   var backfillBanner = creationState && creationState.status === 'BACKFILL_REQUIRED'
     ? '<button class="v59-backfill-banner" data-creation-action="open-backfill"><span>✦ 老友归来：为角色补录天命</span><small>补录只增加新成长字段，不影响既有进度。</small><b>现在补录 ›</b></button>' : '';
 
+  var f = facade();
   var ab = null;
-  try { ab = facade() && facade().queryAutoBattle ? facade().queryAutoBattle() : null; } catch (e) { ab = null; }
+  try { ab = f && f.queryAutoBattle ? f.queryAutoBattle() : null; } catch (e) { ab = null; }
+  var clock = null;
+  try { clock = f && f.queryGameClock ? f.queryGameClock() : null; } catch (e) { clock = null; }
+  var workView = null;
+  try { workView = f && f.queryWorkToday ? f.queryWorkToday() : null; } catch (e) { workView = null; }
   var realmState = null;
-  try { realmState = facade() && facade().queryRealmState ? facade().queryRealmState() : null; } catch (e) { realmState = null; }
+  try { realmState = f && f.queryRealmState ? f.queryRealmState() : null; } catch (e) { realmState = null; }
   var rates = readRates();
-  var prof = ab && ab.squad && ab.squad[0] ? ab.squad[0].profession : 'JAVA_BACKEND';
+
   var playerName = ab && ab.squad && ab.squad[0] ? ab.squad[0].name : PLAYER_NAME;
   var runningMode = hud.workMode || 'WORK';
   var pending = pendingIssueCount();
   var cultCd = 0;
   try { cultCd = cooldownOf('cultivate'); } catch (eCd) { cultCd = 0; }
-  var quoteText = QUOTES[Math.floor((hud.cultivationExp || 0) / 10) % QUOTES.length] || QUOTES[0];
-
-  /* ── 区块 1：角色与核心资源（极简高对比度顶卡）── */
-  var block1Profile = '<section class="ux46-card ux46-profile">' +
-    '<div class="ux46-profile-top">' +
-      '<div class="ux46-profile-id">' +
-        '<div class="ux46-name-row">' +
-          '<b class="ux46-name">' + escHtml(playerName) + '</b>' +
-          '<span class="ux46-mode-pill' + (runningMode === 'WORK' ? ' is-work' : ' is-fish') + '">' + escHtml(heroPoseText(runningMode)) + '</span>' +
-        '</div>' +
-        '<div class="ux46-sub">' + escHtml(hud.careerName || '实习牛马') + ' · ' + escHtml(hud.realm || '炼气一层') + '</div>' +
-      '</div>' +
-      '<div class="ux46-profile-tools">' +
-        (pending > 0 ? '<button type="button" class="ux46-icon-btn is-alert" data-action="openPending" title="待处理事项">🚨<span>' + pending + '</span></button>' : '') +
-        '<button type="button" class="ux46-icon-btn" data-action="settings" title="设置">⚙️</button>' +
-      '</div>' +
-    '</div>' +
-    '<div class="ux46-res-grid">' +
-      '<div class="ux46-res-item"><span class="ux46-res-label">工资</span><b class="ux46-res-val is-gold">¥' + fmtNum(hud.salary) + '</b></div>' +
-      '<div class="ux46-res-item"><span class="ux46-res-label">灵石</span><b class="ux46-res-val is-cyan">' + fmtNum(hud.spiritStones) + '</b></div>' +
-      '<div class="ux46-res-item"><span class="ux46-res-label">修为</span><b class="ux46-res-val is-green">' + fmtNum(hud.cultivationExp) + '</b></div>' +
-      '<div class="ux46-res-item"><span class="ux46-res-label">道心</span><b class="ux46-res-val is-white">' + fmtNum(hud.mind) + '<small>/' + fmtNum(hud.maxMind) + '</small></b></div>' +
-    '</div>' +
-  '</section>';
-
-  /* ── 区块 2：洞府主视觉（主角立绘 + 语录 + 实时挂机收益，无合成格子）── */
-  var block2Sanctuary = '<section class="ux46-card ux46-sanctuary">' +
-    '<div class="ux46-sanctuary-art">' +
-      '<div class="ux91-hero-sprite" id="Ux90CaveHero" data-prof="' + escHtml(prof) + '"></div>' +
-      '<div class="ux91-hero-shadow"></div>' +
-    '</div>' +
-    '<div class="ux46-sanctuary-body">' +
-      '<div class="ux46-quote">' + escHtml(quoteText) + '</div>' +
-      '<div class="ux46-rates">' +
-        '<span class="ux46-rate-chip is-gold">💰 工资 +' + rates.salaryPerMin.toFixed(1) + '/分</span>' +
-        '<span class="ux46-rate-chip is-cyan">✨ 修为 +' + rates.cultivationPerMin.toFixed(1) + '/分</span>' +
-      '</div>' +
-    '</div>' +
-  '</section>';
-
-  /* ── 区块 3：境界成长（单一清晰成长条 + 突破/修炼主按钮）── */
   var hasExpReq = hud.requiredExp > 0;
-  var expPct = hasExpReq ? Math.min(100, Math.round(hud.cultivationExp / hud.requiredExp * 100)) : 0;
+  var expPct = hasExpReq ? Math.min(100, Math.round(hud.cultivationExp / hud.requiredExp * 100)) : 100;
   var isTribulation = !!(realmState && realmState.status === 'TRIBULATION_PENDING');
-  var realmBtnLabel = isTribulation ? '前往渡劫' : '前往修炼';
-  var block3Realm = '<section class="ux46-card ux46-realm">' +
-    '<div class="ux46-realm-head">' +
-      '<div>' +
-        '<div class="ux46-realm-kicker">境界修炼</div>' +
-        '<b class="ux46-realm-name">' + escHtml(hud.realm || '炼气一层') + '</b>' +
+
+  /* 日期与上班状态 */
+  var nowDate = new Date();
+  var dateText = (nowDate.getMonth() + 1) + '月' + nowDate.getDate() + '日';
+  var weekName = clock ? (['周日', '周一', '周二', '周三', '周四', '周五', '周六'][clock.weekday] || '') : '';
+  var workBadge = '准备开工';
+  var isWorkingNow = false;
+  if (clock) {
+    if (clock.isWeekend) workBadge = '周末修仙';
+    else if (clock.isWorkingHours) { workBadge = '上班中'; isWorkingNow = true; }
+    else workBadge = clock.hour >= 18 ? '已下班' : '未开工';
+  }
+
+  /* 距离下班倒计时 & 今日进度 */
+  var countdownMs = workView && typeof workView.countdownMs === 'number' ? workView.countdownMs : 0;
+  var countdownText = countdownMs > 0 ? hms(countdownMs) : (clock && clock.isWeekend ? '周末摸鱼' : '自由修仙');
+  var countdownCaption = countdownMs > 0 ? '距离下班还有' : '当前工位状态';
+  var dayPct = countdownMs > 0
+    ? Math.max(0, Math.min(100, Math.round((1 - countdownMs / (9 * 3600 * 1000)) * 100)))
+    : 100;
+  var todaySalary = workView && workView.todaySalary !== undefined ? workView.todaySalary : hud.salary;
+
+  /* ── 顶栏：国风深墨蓝 + 高对比度纯白/暖金字 + 小师妹宣纸气泡 + 右侧国风快捷图标 ── */
+  var topbar = '<header class="ux47-topbar">' +
+    '<div class="ux47-top-left">' +
+      '<div class="ux47-brand">' + img('brand-title', 'ux47-brand-img') + '</div>' +
+      '<div class="ux47-date-box">' +
+        '<div class="ux47-date-row"><b>' + escHtml(dateText + ' ' + weekName) + '</b><span class="ux47-status-pill' + (isWorkingNow ? ' is-on' : '') + '">' + escHtml(workBadge) + '</span></div>' +
+        '<div class="ux47-career-sub">' + escHtml(hud.careerName || '实习牛马') + ' · ' + escHtml(hud.realm || '炼气一层') + '</div>' +
       '</div>' +
-      '<button type="button" class="ux46-realm-btn' + (isTribulation ? ' is-break' : '') + '" data-nav="CULTIVATION">' + realmBtnLabel + ' ›</button>' +
     '</div>' +
-    '<div class="ux46-realm-bar">' +
-      '<div class="ux46-realm-track"><div class="ux46-realm-fill" style="width:' + (hasExpReq ? expPct : 100) + '%"></div></div>' +
-      '<span class="ux46-realm-num">' + fmtNum(hud.cultivationExp) + (hasExpReq ? ' / ' + fmtNum(hud.requiredExp) : ' · 圆满') + '</span>' +
+    '<div class="ux47-npc-bubble">' +
+      '<div class="ux47-npc-text"><span class="ux47-npc-name">小师妹：</span>“' + escHtml(npcDynamicLine(hud)) + '”</div>' +
+      img('face-xiaoshimei', 'ux47-npc-ava') +
+    '</div>' +
+    '<nav class="ux47-top-nav">' +
+      (pending > 0 ? '<button type="button" class="ux47-top-btn is-alert" data-action="openPending"><span class="ux47-top-ico">🚨</span><span>破事(' + pending + ')</span></button>' : '') +
+      '<button type="button" class="ux47-top-btn" data-action="openMessenger"><img src="ui-icons/shortcut-sword.png" alt=""><span>飞剑</span>' + (messengerBadgeCount() > 0 ? '<i class="ux47-badge">' + messengerBadgeCount() + '</i>' : '') + '</button>' +
+      '<button type="button" class="ux47-top-btn" data-nav="TASKS"><img src="ui-icons/shortcut-task.png" alt=""><span>任务</span></button>' +
+      '<button type="button" class="ux47-top-btn" data-nav="PROMOTION"><img src="ui-icons/shortcut-project.png" alt=""><span>晋升</span></button>' +
+      '<button type="button" class="ux47-top-btn" data-action="goto" data-page="sect"><img src="ui-icons/shortcut-social.png" alt=""><span>宗门</span></button>' +
+      '<button type="button" class="ux47-top-btn" data-action="settings"><img src="ui-icons/shortcut-settings.png" alt=""><span>设置</span></button>' +
+    '</nav>' +
+  '</header>';
+
+  /* ── 左栏：宣纸米白角色立绘卡（1:1 参考图 3 左栏 + 图 1 角色卡）── */
+  var leftCharCard = '<aside class="ux47-paper ux47-char-card">' +
+    '<div class="ux47-portrait-frame">' +
+      img('home-character', 'ux47-portrait-img') +
+      '<span class="ux47-portrait-stamp">牛马</span>' +
+    '</div>' +
+    '<div class="ux47-char-head">' +
+      '<div class="ux47-char-name-row"><b>' + escHtml(playerName) + '</b><span class="ux47-lv-tag">Lv.' + fmtNum(hud.careerLevel || 1) + '</span></div>' +
+      '<div class="ux47-char-realm">' + escHtml(hud.careerName || '实习牛马') + ' · ' + escHtml(hud.realm || '炼气一层') + '</div>' +
+      '<div class="ux47-exp-bar"><div class="ux47-exp-fill" style="width:' + expPct + '%"></div></div>' +
+      '<div class="ux47-exp-text">修为 ' + fmtNum(hud.cultivationExp) + (hasExpReq ? ' / ' + fmtNum(hud.requiredExp) : ' · 圆满') + '</div>' +
+      '<button type="button" class="ux47-sect-link" data-action="goto" data-page="sect">宗门：' + escHtml(hud.sectName || '散修') + ' ›</button>' +
+    '</div>' +
+    '<div class="ux47-char-quote">“上班是肉身，修仙是本心。”</div>' +
+    '<div class="ux47-stat-list">' +
+      '<div class="ux47-stat-row"><span class="ux47-st-l">💧 修为</span><b>' + fmtNum(hud.cultivationExp) + '</b><small>+' + rates.cultivationPerMin.toFixed(1) + '/分</small></div>' +
+      '<div class="ux47-stat-row"><span class="ux47-st-l">💰 工资</span><b>¥' + fmtNum(hud.salary) + '</b><small>+' + rates.salaryPerMin.toFixed(1) + '/分</small></div>' +
+      '<div class="ux47-stat-row"><span class="ux47-st-l">💎 灵石</span><b>' + fmtNum(hud.spiritStones) + '</b><small>境界资粮</small></div>' +
+      '<div class="ux47-stat-row"><span class="ux47-st-l">☯ 道心</span><b>' + fmtNum(hud.mind) + '/' + fmtNum(hud.maxMind) + '</b><small>' + escHtml(heroPoseText(runningMode)) + '</small></div>' +
+    '</div>' +
+  '</aside>';
+
+  /* ── 右栏上部：仙侠工位主视觉倒计时横幅（1:1 参考图 3 中上部）── */
+  var stageBanner = '<section class="ux47-stage-banner">' +
+    '<div class="ux47-stage-left">' +
+      '<div class="ux47-stage-kicker">' + escHtml(countdownCaption) + '</div>' +
+      '<div class="ux47-stage-clock">' + escHtml(countdownText) + '</div>' +
+      '<div class="ux47-stage-prog-label">今日修行进度 ' + dayPct + '%</div>' +
+      '<div class="ux47-stage-prog"><div class="ux47-stage-prog-fill" style="width:' + dayPct + '%"></div></div>' +
+    '</div>' +
+    '<div class="ux47-stage-right">' +
+      '<div class="ux47-earn-glass">' +
+        '<div class="ux47-earn-title">当前资产</div>' +
+        '<div class="ux47-earn-val">¥' + fmtNum(todaySalary) + '</div>' +
+        '<div class="ux47-earn-rate">+¥' + rates.salaryPerMin.toFixed(2) + ' / 分钟</div>' +
+        '<div class="ux47-earn-rate">修为 +' + rates.cultivationPerMin.toFixed(1) + ' / 分钟</div>' +
+      '</div>' +
+      '<div class="ux47-scroll-banner">上班不卷<br>修仙不止</div>' +
     '</div>' +
   '</section>';
 
-  /* ── 区块 4：核心行动（一键修炼 / 开始打工 / 摸鱼修仙）── */
-  var block4Actions = '<section class="ux46-actions">' +
-    '<button type="button" class="ux46-act-btn ux46-act-btn--cult" data-action="cultivate"' + (cultCd > 0 ? ' disabled' : '') + '>' +
-      '<span class="ux46-act-ico">⚡</span>' +
-      '<b>' + (cultCd > 0 ? '冷却 ' + Math.ceil(cultCd) + 's' : '修炼一次') + '</b>' +
-      '<small>引气涨修为</small>' +
-    '</button>' +
-    '<button type="button" class="ux46-act-btn ux46-act-btn--work' + (runningMode === 'WORK' ? ' is-active' : '') + '" data-action="mode" data-mode="WORK"' + (runningMode === 'WORK' ? ' disabled' : '') + '>' +
-      '<span class="ux46-act-ico">💼</span>' +
-      '<b>' + (runningMode === 'WORK' ? '打工中 ✓' : '开始打工') + '</b>' +
-      '<small>工资 · 绩效</small>' +
-    '</button>' +
-    '<button type="button" class="ux46-act-btn ux46-act-btn--fish' + (runningMode === 'FISHING' ? ' is-active' : '') + '" data-action="mode" data-mode="FISHING"' + (runningMode === 'FISHING' ? ' disabled' : '') + '>' +
-      '<span class="ux46-act-ico">🐟</span>' +
-      '<b>' + (runningMode === 'FISHING' ? '摸鱼中 ✓' : '摸鱼修仙') + '</b>' +
-      '<small>道心 · 修为</small>' +
-    '</button>' +
+  /* ── 右栏中部：4 张国风渐变插画行动大卡（1:1 参考图 2 & 图 3）── */
+  var actionCards = '<section class="ux47-action-grid">' + HOME_ACTIONS.map(function (a) {
+    var isRunning = a.id === runningMode;
+    return '<button type="button" class="ux47-act-card ux47-act-card--' + a.cls + (isRunning ? ' is-active' : '') +
+      '" data-action="mode" data-mode="' + a.id + '"' + (isRunning ? ' disabled' : '') + '>' +
+      '<div class="ux47-act-img-wrap">' + (a.img ? img(a.img, 'ux47-act-img') : '<span class="ux47-act-emoji">' + a.emoji + '</span>') + '</div>' +
+      '<div class="ux47-act-title">' + escHtml(a.label) + '</div>' +
+      '<div class="ux47-act-sub">' + escHtml(a.sub) + '</div>' +
+      (isRunning ? '<span class="ux47-act-tag">进行中 ✓</span>' : '') +
+    '</button>';
+  }).join('') + '</section>';
+
+  /* ── 右栏下部：宣纸米白「当前修炼与行动」详情卡（1:1 参考图 3 下方宣纸卡）── */
+  var currentAct = HOME_ACTIONS[0];
+  for (var ai = 0; ai < HOME_ACTIONS.length; ai++) {
+    if (HOME_ACTIONS[ai].id === runningMode) { currentAct = HOME_ACTIONS[ai]; break; }
+  }
+  var detailCard = '<section class="ux47-paper ux47-detail-card">' +
+    '<div class="ux47-detail-ico">' + (currentAct.img ? img(currentAct.img, 'ux47-detail-img') : currentAct.emoji) + '</div>' +
+    '<div class="ux47-detail-body">' +
+      '<div class="ux47-detail-head">' +
+        '<b>' + escHtml(currentAct.label) + '</b>' +
+        '<span class="ux47-chip-gold">' + escHtml(currentAct.sub) + '</span>' +
+        '<span class="ux47-chip-ink">' + escHtml(hud.realm || '炼气一层') + '</span>' +
+      '</div>' +
+      '<div class="ux47-detail-desc">' + escHtml((currentAct.desc || '').replace(/\n/g, '，')) + '。引气入体，在工位上也能稳步突破。</div>' +
+      '<div class="ux47-detail-gains">预计收益：<span>💧 修为 +' + rates.cultivationPerMin.toFixed(1) + '/分</span><span>💰 工资 +¥' + rates.salaryPerMin.toFixed(1) + '/分</span></div>' +
+    '</div>' +
+    '<div class="ux47-detail-cta">' +
+      '<button type="button" class="ux47-gold-cta" data-action="cultivate"' + (cultCd > 0 ? ' disabled' : '') + '>' +
+        (cultCd > 0 ? '修炼冷却 ' + Math.ceil(cultCd) + 's' : '⚡ 开始修炼') +
+      '</button>' +
+      (isTribulation ? '<button type="button" class="ux47-jade-cta" data-nav="CULTIVATION">⚡ 渡劫突破 ›</button>' : '') +
+    '</div>' +
   '</section>';
 
-  /* V46 极简首页：严格 4 个内容区块，零战斗卡、零任务堆砌、零合成盘 */
-  return '<div class="ux-home ux46-home">' +
+  /* V47 国风宣纸极简首页：无战斗卡、无任务堆砌、无合成盘 */
+  return '<div class="ux-home ux47-home">' +
     backfillBanner +
-    '<div class="ux-home-main ux46-cave">' +
-      block1Profile +
-      block2Sanctuary +
-      block3Realm +
-      block4Actions +
+    topbar +
+    '<div class="ux47-layout">' +
+      leftCharCard +
+      '<div class="ux47-main-col">' +
+        stageBanner +
+        actionCards +
+        detailCard +
+      '</div>' +
     '</div>' +
   '</div>';
 }
