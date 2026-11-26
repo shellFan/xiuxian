@@ -2419,7 +2419,24 @@
 
   function renderTasks() {
     var data = readTasks();
-    var html = '<div class="ux-tabs">' + TASK_TABS.map(function (t) {
+    /* V46：动态推荐目标卡与今日目标领取条统一迁入任务页顶部 */
+    var topGuidance = renderNextGoalAdvisorCard();
+    var goals = null;
+    try { goals = facade() && facade().queryHomeGoals ? facade().queryHomeGoals() : null; } catch (e) { goals = null; }
+    if (goals && goals.length) {
+      var unclaimedHtml = '';
+      for (var gi = 0; gi < goals.length; gi++) {
+        if (goals[gi].claimed) continue;
+        unclaimedHtml += '<div class="ux91-goal-sub">' +
+          '<span>' + escHtml(goals[gi].title || goals[gi].text || '今日目标') + '</span>' +
+          '<button class="ux91-goal-claim" data-action="claimGoal" data-kind="' + escHtml(goals[gi].kind) + '">领取</button>' +
+        '</div>';
+      }
+      if (unclaimedHtml) {
+        topGuidance += '<div class="ux46-task-goals">' + unclaimedHtml + '</div>';
+      }
+    }
+    var html = topGuidance + '<div class="ux-tabs">' + TASK_TABS.map(function (t) {
       return '<button class="ux-tab' + (_taskTab === t.type ? ' ux-tab--active' : '') + '" data-tasktab="' + t.type + '">' + t.label + '</button>';
     }).join('') + '</div>';
     var taskList = '';
@@ -3956,7 +3973,8 @@ function computeCaveGoal(hud, ab, promo) {
     var advice = null;
     try { advice = f.queryNextGoalAdvice(); } catch (e) { return ''; }
     var rec = advice && advice.primary;
-    if (!rec || !rec.actionable || rec.actionType === 'FALLBACK') return '';
+    /* 首页（洞府）只展示修仙/职场成长与阻塞处置目标，战斗推关统一归入「战斗」页 */
+    if (!rec || !rec.actionable || rec.actionType === 'FALLBACK' || rec.actionType === 'CHALLENGE_BOSS') return '';
     var isBlocking = rec.priority >= 1000;
     var showProgress = rec.progress > 0 && rec.progress < 1;
     var pctVal = Math.round(rec.progress * 100);
@@ -3985,141 +4003,128 @@ function renderCave() {
   try { creationState = facade() && facade().queryCharacterCreation ? facade().queryCharacterCreation() : null; } catch (e) { creationState = null; }
   var backfillBanner = creationState && creationState.status === 'BACKFILL_REQUIRED'
     ? '<button class="v59-backfill-banner" data-creation-action="open-backfill"><span>✦ 老友归来：为角色补录天命</span><small>补录只增加新成长字段，不影响既有进度。</small><b>现在补录 ›</b></button>' : '';
-  var mergeBoard = '';
-  try { mergeBoard = window.__MERGE__ ? window.__MERGE__.boardHtml() : ''; } catch (e) { mergeBoard = ''; }
-  var v59fPanel = '';
-  try { v59fPanel = window.__V59F__ ? window.__V59F__.homePanelHtml(true) : ''; } catch (e) { v59fPanel = ''; }
 
   var ab = null;
   try { ab = facade() && facade().queryAutoBattle ? facade().queryAutoBattle() : null; } catch (e) { ab = null; }
-  var promo = null;
-  try { promo = facade() && facade().queryPromotionCheck ? facade().queryPromotionCheck() : null; } catch (e) { promo = null; }
+  var realmState = null;
+  try { realmState = facade() && facade().queryRealmState ? facade().queryRealmState() : null; } catch (e) { realmState = null; }
   var rates = readRates();
-  var goals = null;
-  try { goals = facade() && facade().queryHomeGoals ? facade().queryHomeGoals() : null; } catch (e) { goals = null; }
   var prof = ab && ab.squad && ab.squad[0] ? ab.squad[0].profession : 'JAVA_BACKEND';
+  var playerName = ab && ab.squad && ab.squad[0] ? ab.squad[0].name : PLAYER_NAME;
+  var runningMode = hud.workMode || 'WORK';
+  var pending = pendingIssueCount();
+  var cultCd = 0;
+  try { cultCd = cooldownOf('cultivate'); } catch (eCd) { cultCd = 0; }
+  var quoteText = QUOTES[Math.floor((hud.cultivationExp || 0) / 10) % QUOTES.length] || QUOTES[0];
 
-  /* ── A. 顶部资源栏：灵石 / 修为 / 道心 ── */
-  var resBar = '<section class="ux91-res">' +
-    '<span class="ux91-res-chip"><i>💎</i><b>' + fmtNum(hud.spiritStones) + '</b><small>灵石</small></span>' +
-    '<span class="ux91-res-chip"><i>⛰️</i><b>' + fmtNum(hud.cultivationExp) + '</b><small>修为 +' + rates.cultivationPerMin.toFixed(1) + '/分</small></span>' +
-    '<span class="ux91-res-chip"><i>☯</i><b>' + fmtNum(hud.mind) + '<i>/' + fmtNum(hud.maxMind) + '</i></b><small>道心</small></span>' +
+  /* ── 区块 1：角色与核心资源（极简高对比度顶卡）── */
+  var block1Profile = '<section class="ux46-card ux46-profile">' +
+    '<div class="ux46-profile-top">' +
+      '<div class="ux46-profile-id">' +
+        '<div class="ux46-name-row">' +
+          '<b class="ux46-name">' + escHtml(playerName) + '</b>' +
+          '<span class="ux46-mode-pill' + (runningMode === 'WORK' ? ' is-work' : ' is-fish') + '">' + escHtml(heroPoseText(runningMode)) + '</span>' +
+        '</div>' +
+        '<div class="ux46-sub">' + escHtml(hud.careerName || '实习牛马') + ' · ' + escHtml(hud.realm || '炼气一层') + '</div>' +
+      '</div>' +
+      '<div class="ux46-profile-tools">' +
+        (pending > 0 ? '<button type="button" class="ux46-icon-btn is-alert" data-action="openPending" title="待处理事项">🚨<span>' + pending + '</span></button>' : '') +
+        '<button type="button" class="ux46-icon-btn" data-action="settings" title="设置">⚙️</button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="ux46-res-grid">' +
+      '<div class="ux46-res-item"><span class="ux46-res-label">工资</span><b class="ux46-res-val is-gold">¥' + fmtNum(hud.salary) + '</b></div>' +
+      '<div class="ux46-res-item"><span class="ux46-res-label">灵石</span><b class="ux46-res-val is-cyan">' + fmtNum(hud.spiritStones) + '</b></div>' +
+      '<div class="ux46-res-item"><span class="ux46-res-label">修为</span><b class="ux46-res-val is-green">' + fmtNum(hud.cultivationExp) + '</b></div>' +
+      '<div class="ux46-res-item"><span class="ux46-res-label">道心</span><b class="ux46-res-val is-white">' + fmtNum(hud.mind) + '<small>/' + fmtNum(hud.maxMind) + '</small></b></div>' +
+    '</div>' +
   '</section>';
 
-  /* ── B. 主角展示区：Sprite 动画立绘 + 境界/职业/职级/战力/修为进度 ── */
-  /* V10.2 DEF-009：职级 1 无修为门槛（requiredExp=0）——不再渲染"恒满"进度条，文案改显境界 */
-  var hasExpReq = hud.requiredExp > 0;
-  var expPct = hasExpReq ? Math.min(100, Math.round(hud.cultivationExp / hud.requiredExp * 100)) : 0;
-  var power = ab && ab.powerScore !== undefined ? ab.powerScore : null;
-  var hero = '<section class="ux91-hero ux-hero">' +
-    '<div class="ux91-hero-art">' +
+  /* ── 区块 2：洞府主视觉（主角立绘 + 语录 + 实时挂机收益，无合成格子）── */
+  var block2Sanctuary = '<section class="ux46-card ux46-sanctuary">' +
+    '<div class="ux46-sanctuary-art">' +
       '<div class="ux91-hero-sprite" id="Ux90CaveHero" data-prof="' + escHtml(prof) + '"></div>' +
       '<div class="ux91-hero-shadow"></div>' +
     '</div>' +
-    '<div class="ux91-hero-info">' +
-      '<div class="ux91-hero-name">' + escHtml(ab && ab.squad && ab.squad[0] ? ab.squad[0].name : PLAYER_NAME) + '</div>' +
-      '<div class="ux91-hero-sub">' + escHtml(ab && ab.squad && ab.squad[0] ? ab.squad[0].professionLabel : hud.careerName) + '</div>' +
-      '<div class="ux91-hero-realm">' + escHtml(hud.careerName) + ' · ' + escHtml(hud.realm) + '</div>' +
-      (power !== null ? '<div class="ux91-hero-power">⚡ 战力 ' + fmtNum(power) + '</div>' : '') +
-      (hasExpReq ? '<div class="ux-progress"><div class="ux-progress-fill ux-progress-fill--blue" style="width:' + expPct + '%"></div></div>' : '') +
-      '<div class="ux91-hero-exp">修为 ' + fmtNum(hud.cultivationExp) + (hasExpReq ? ' / ' + fmtNum(hud.requiredExp) : ' · ' + escHtml(hud.realm)) + '</div>' +
-      '<button class="ux-hero-cultivate" data-action="cultivate"' + (cooldownOf('cultivate') > 0 ? ' disabled' : '') + '>' +
-        (cooldownOf('cultivate') > 0 ? '冷却 ' + Math.ceil(cooldownOf('cultivate')) + 's' : '⚡ 修炼一次') +
-      '</button>' +
-      '<div class="ux-hero-links">' +
-        '<button class="ux-hero-link" data-action="goto" data-page="sect">宗门 · ' + escHtml(hud.sectName || '散修') + '</button>' +
-        '<button class="ux-hero-link" data-action="openModal" data-modal="evidence">🧾 证据袋</button>' +
-        '<button class="ux-hero-link" data-action="goto" data-page="techniques">📖 功法</button>' +
+    '<div class="ux46-sanctuary-body">' +
+      '<div class="ux46-quote">' + escHtml(quoteText) + '</div>' +
+      '<div class="ux46-rates">' +
+        '<span class="ux46-rate-chip is-gold">💰 工资 +' + rates.salaryPerMin.toFixed(1) + '/分</span>' +
+        '<span class="ux46-rate-chip is-cyan">✨ 修为 +' + rates.cultivationPerMin.toFixed(1) + '/分</span>' +
       '</div>' +
     '</div>' +
   '</section>';
 
-  /* ── C. 当前目标区：动态状态机 + 章节进度条 ── */
-  var nextGoalCard = renderNextGoalAdvisorCard();
-  var goal = computeCaveGoal(hud, ab, promo);
-  var chapterPct = ab ? Math.round(((ab.stage - 1) % 12) / 12 * 100) : 0;
-  var chapterNum = ab ? Math.ceil(ab.stage / 12) : 1;
-  var goalCard = nextGoalCard + '<section class="ux91-goal ux91-goal--' + goal.kind + '">' +
-    '<div class="ux91-goal-kicker">' + goal.kicker + '</div>' +
-    '<div class="ux91-goal-title">' + goal.title + '</div>' +
-    (goal.desc ? '<div class="ux91-goal-desc">' + goal.desc + '</div>' : '') +
-    /* V10.0：章节进度条 */
-    '<div class="ux91-chapter-bar"><span class="ux91-chapter-label">第' + chapterNum + '章</span>' +
-      '<div class="ux91-chapter-progress"><div class="ux91-chapter-fill" style="width:' + chapterPct + '%"></div></div>' +
-      '<span class="ux91-chapter-pct">' + chapterPct + '%</span></div>' +
-    '<button class="ux91-goal-cta" data-nav="' + goal.nav + '">' + goal.cta + ' ›</button>' +
-  '</section>';
-  /* 次要目标：未领取的今日目标（只展示第一条未领取） */
-  if (goals && goals.length) {
-    for (var gi = 0; gi < goals.length; gi++) {
-      if (goals[gi].claimed) continue;
-      goalCard += '<div class="ux91-goal-sub">' +
-        '<span>' + escHtml(goals[gi].title || goals[gi].text || '今日目标') + '</span>' +
-        '<button class="ux91-goal-claim" data-action="claimGoal" data-kind="' + escHtml(goals[gi].kind) + '">领取</button>' +
-      '</div>';
-    }
-  }
-
-  /* ── D. 今日修行区：当前状态 + 进度 + 道心 + 收益摘要 + 模式切换 ── */
-  var workView = null;
-  try { workView = facade().queryWorkToday ? facade().queryWorkToday() : null; } catch (e) { workView = null; }
-  var modeCards = HOME_ACTIONS.map(function (a) {
-    var isRunning = a.id === (hud.workMode || 'WORK');
-    return '<button type="button" class="ux-hero-action ux-hero-action--' + a.cls + (isRunning ? ' is-running' : '') +
-      '" data-action="mode" data-mode="' + a.id + '"' + (isRunning ? ' disabled' : '') + '>' +
-      '<span class="ic">' + (a.img ? img(a.img) : a.emoji) + '</span>' +
-      '<span class="tx"><b>' + a.label + '</b><i>' + a.sub + '</i></span>' +
-      (isRunning ? '<span class="run">✓</span>' : '') +
-    '</button>';
-  }).join('');
-  var lifeChips = '';
-  try { lifeChips = window.__V59F__ ? '' : ''; } catch (e) {}
-  var today = '<section class="ux91-today">' +
-    '<div class="ux91-today-head"><b>今日修行</b>' +
-      '<span class="ux91-today-mode">' + heroPoseText(hud.workMode || 'WORK') + '</span>' +
-      '<span class="ux91-today-earn">工资 +' + rates.salaryPerMin.toFixed(1) + '/分 · 绩效 +' + fmtNum(hud.performance) + '</span>' +
+  /* ── 区块 3：境界成长（单一清晰成长条 + 突破/修炼主按钮）── */
+  var hasExpReq = hud.requiredExp > 0;
+  var expPct = hasExpReq ? Math.min(100, Math.round(hud.cultivationExp / hud.requiredExp * 100)) : 0;
+  var isTribulation = !!(realmState && realmState.status === 'TRIBULATION_PENDING');
+  var realmBtnLabel = isTribulation ? '前往渡劫' : '前往修炼';
+  var block3Realm = '<section class="ux46-card ux46-realm">' +
+    '<div class="ux46-realm-head">' +
+      '<div>' +
+        '<div class="ux46-realm-kicker">境界修炼</div>' +
+        '<b class="ux46-realm-name">' + escHtml(hud.realm || '炼气一层') + '</b>' +
+      '</div>' +
+      '<button type="button" class="ux46-realm-btn' + (isTribulation ? ' is-break' : '') + '" data-nav="CULTIVATION">' + realmBtnLabel + ' ›</button>' +
     '</div>' +
-    '<div class="ux91-today-mind">☯ 道心 ' + fmtNum(hud.mind) + '/' + fmtNum(hud.maxMind) + ' · ' + MIND_LABELS[Math.min(MIND_LABELS.length - 1, Math.floor(hud.mind / Math.max(1, hud.maxMind) * MIND_LABELS.length))] + '</div>' +
-    '<div class="ux-hero-bar ux91-today-modes">' + modeCards + '</div>' +
+    '<div class="ux46-realm-bar">' +
+      '<div class="ux46-realm-track"><div class="ux46-realm-fill" style="width:' + (hasExpReq ? expPct : 100) + '%"></div></div>' +
+      '<span class="ux46-realm-num">' + fmtNum(hud.cultivationExp) + (hasExpReq ? ' / ' + fmtNum(hud.requiredExp) : ' · 圆满') + '</span>' +
+    '</div>' +
   '</section>';
 
-  /* ── E. 快捷入口：员工 / 装备 / 晋升 ── */
-  var quick = '<section class="ux91-quick">' +
-    '<button class="ux91-quick-btn" data-nav="GROWTH"><b>👥 员工</b><small>招募 · 升级</small></button>' +
-    '<button class="ux91-quick-btn" data-nav="GROWTH"><b>🎽 装备</b><small>穿戴 · 强化</small></button>' +
-    '<button class="ux91-quick-btn" data-nav="PROMOTION"><b>🏯 晋升</b><small>KPI · 答辩</small></button>' +
+  /* ── 区块 4：核心行动（一键修炼 / 开始打工 / 摸鱼修仙）── */
+  var block4Actions = '<section class="ux46-actions">' +
+    '<button type="button" class="ux46-act-btn ux46-act-btn--cult" data-action="cultivate"' + (cultCd > 0 ? ' disabled' : '') + '>' +
+      '<span class="ux46-act-ico">⚡</span>' +
+      '<b>' + (cultCd > 0 ? '冷却 ' + Math.ceil(cultCd) + 's' : '修炼一次') + '</b>' +
+      '<small>引气涨修为</small>' +
+    '</button>' +
+    '<button type="button" class="ux46-act-btn ux46-act-btn--work' + (runningMode === 'WORK' ? ' is-active' : '') + '" data-action="mode" data-mode="WORK"' + (runningMode === 'WORK' ? ' disabled' : '') + '>' +
+      '<span class="ux46-act-ico">💼</span>' +
+      '<b>' + (runningMode === 'WORK' ? '打工中 ✓' : '开始打工') + '</b>' +
+      '<small>工资 · 绩效</small>' +
+    '</button>' +
+    '<button type="button" class="ux46-act-btn ux46-act-btn--fish' + (runningMode === 'FISHING' ? ' is-active' : '') + '" data-action="mode" data-mode="FISHING"' + (runningMode === 'FISHING' ? ' disabled' : '') + '>' +
+      '<span class="ux46-act-ico">🐟</span>' +
+      '<b>' + (runningMode === 'FISHING' ? '摸鱼中 ✓' : '摸鱼修仙') + '</b>' +
+      '<small>道心 · 修为</small>' +
+    '</button>' +
   '</section>';
 
-  var statusChips = '<div class="ux-home-status" aria-label="今日状态">' +
-    v58companyChipHtml() + v57situationChipHtml() + v57fatigueChipHtml() + v58burnoutChipHtml() +
-  '</div>';
-
-  /* V10.0：动态目标最优先 → 主角 → 今日修行 → 快捷入口 → 二级内容下方
-   * V10.1：hero/today/quick 包进 .ux91-mid —— 桌面端并排（第一屏即见今日修行），移动端仍纵向堆叠 */
-  return '<div class="ux-home">' +
+  /* V46 极简首页：严格 4 个内容区块，零战斗卡、零任务堆砌、零合成盘 */
+  return '<div class="ux-home ux46-home">' +
     backfillBanner +
-    homeTopbarHtml(hud) +
-    '<div class="ux-home-main ux91-cave">' +
-      resBar +
-      goalCard +
-      '<div class="ux91-mid">' +
-        hero +
-        today +
-        quick +
-      '</div>' +
-      v59fPanel +
-      workSceneHtml(hud) +
-      actionDetailHtml(hud) +
-      statusChips +
-      mergeBoard +
-      homeRightHtml(hud) +
-      journeyGuideHtml() +
+    '<div class="ux-home-main ux46-cave">' +
+      block1Profile +
+      block2Sanctuary +
+      block3Realm +
+      block4Actions +
     '</div>' +
   '</div>';
 }
 
 /* 战斗页 —— 舞台即页面（独立一级页） */
 function renderBattlePage() {
+  var hud = readHUD();
+  var ab = null;
+  try { ab = facade() && facade().queryAutoBattle ? facade().queryAutoBattle() : null; } catch (e) { ab = null; }
+  var promo = null;
+  try { promo = facade() && facade().queryPromotionCheck ? facade().queryPromotionCheck() : null; } catch (e) { promo = null; }
+  var battleGoal = computeCaveGoal(hud, ab, promo);
+  var chapterPct = ab ? Math.round(((ab.stage - 1) % 12) / 12 * 100) : 0;
+  var chapterNum = ab ? Math.ceil(ab.stage / 12) : 1;
+  var battleGoalCard = battleGoal && battleGoal.kind !== 'promo'
+    ? '<section class="ux91-goal ux91-goal--' + battleGoal.kind + '">' +
+        '<div class="ux91-goal-kicker">' + battleGoal.kicker + '</div>' +
+        '<div class="ux91-goal-title">' + battleGoal.title + '</div>' +
+        (battleGoal.desc ? '<div class="ux91-goal-desc">' + battleGoal.desc + '</div>' : '') +
+        '<div class="ux91-chapter-bar"><span class="ux91-chapter-label">第' + chapterNum + '章</span>' +
+          '<div class="ux91-chapter-progress"><div class="ux91-chapter-fill" style="width:' + chapterPct + '%"></div></div>' +
+          '<span class="ux91-chapter-pct">' + chapterPct + '%</span></div>' +
+      '</section>'
+    : '';
   var v63Battle = '';
   try { v63Battle = window.__V63__ ? window.__V63__.battleAreaHtml() : ''; } catch (e) { v63Battle = ''; }
   var v63HireMenu = '';
@@ -4128,7 +4133,7 @@ function renderBattlePage() {
   try { v64EquipPanel = window.__V63__ ? window.__V63__.equipPanelHtml() : ''; } catch (e) { v64EquipPanel = ''; }
   var v64GoalsPanel = '';
   try { v64GoalsPanel = window.__V63__ ? window.__V63__.goalsPanelHtml() : ''; } catch (e) { v64GoalsPanel = ''; }
-  return '<div class="ux-battle-page">' + v63Battle + v63HireMenu + v64EquipPanel + v64GoalsPanel + '</div>';
+  return '<div class="ux-battle-page">' + battleGoalCard + v63Battle + v63HireMenu + v64EquipPanel + v64GoalsPanel + '</div>';
 }
 
 /* 养成页 —— 员工/招募/装备/羁绊/合成盘 */
@@ -4177,7 +4182,6 @@ function renderGrowthPage() {
       '<section class="ux-grow-card"><div class="ux-grow-title">🧑‍🤝‍🧑 招募队员</div>' + hireInline + '</section>' +
       '<section class="ux-grow-card"><div class="ux-grow-title">🎽 装备与强化</div>' + equipInline + '</section>' +
       synHtml +
-      mergeBoard +
     '</div>' +
   '</div>';
 }

@@ -4980,3 +4980,166 @@ button.ux-journey--sec { cursor: pointer; }
   color: #6b4e2b;
   border-color: rgba(122, 92, 56, 0.22);
 }
+
+/* ═══ V46 极简首页（洞府）四区块高对比度视觉规范 ═══ */
+.ux46-home {
+  background: #101A2B;
+  color: #F8FAFC;
+  min-height: 100%;
+}
+.ux46-cave {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 14px 20px;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  width: 100%;
+}
+.ux46-card {
+  box-sizing: border-box;
+  width: 100%;
+  background: linear-gradient(160deg, #1B293C 0%, #152235 100%);
+  border: 1px solid #34445A;
+  border-radius: 14px;
+  padding: 14px 16px;
+  box-shadow: 0 6px 18px rgba(4, 10, 20, 0.32);
+}
+.ux46-profile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.ux46-profile-id { min-width: 0; flex: 1 1 auto; }
+.ux46-name-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ux46-name { font-size: 18px; font-weight: 800; color: #F8FAFC; letter-spacing: 0.4px; }
+.ux46-mode-pill {
+  font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: rgba(125, 211, 252, 0.16); color: #7DD3FC; border: 1px solid rgba(125, 211, 252, 0.32);
+}
+.ux46-mode-pill.is-work {
+  background: rgba(243, 207, 131, 0.16); color: #F3CF83; border-color: rgba(243, 207, 131, 0.35);
+}
+.ux46-sub { font-size: 13px; color: #CBD5E1; margin-top: 3px; }
+.ux46-profile-tools { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.ux46-icon-btn {
+  min-width: 44px; min-height: 44px; border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid #34445A;
+  color: #F8FAFC; font-size: 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+}
+.ux46-icon-btn.is-alert {
+  background: rgba(252, 165, 165, 0.16); border-color: rgba(252, 165, 165, 0.48); color: #FCA5A5;
+  padding: 0 10px; font-size: 13px; font-weight: 700;
+}
+.ux46-res-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+}
+.ux46-res-item {
+  background: rgba(16, 26, 43, 0.62); border: 1px solid rgba(52, 68, 90, 0.72);
+  border-radius: 10px; padding: 8px 6px; text-align: center;
+}
+.ux46-res-label { display: block; font-size: 11px; color: #94A3B8; margin-bottom: 2px; }
+.ux46-res-val { display: block; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ux46-res-val small { font-size: 11px; font-weight: 500; color: #94A3B8; }
+.ux46-res-val.is-gold { color: #F3CF83; }
+.ux46-res-val.is-cyan { color: #7DD3FC; }
+.ux46-res-val.is-green { color: #86EFAC; }
+.ux46-res-val.is-white { color: #F8FAFC; }
+
+/* 区块 2：洞府主视觉 */
+.ux46-sanctuary {
+  display: flex; align-items: center; gap: 16px;
+  min-height: 168px;
+  background: radial-gradient(circle at 22% 50%, rgba(125, 211, 252, 0.14), transparent 58%),
+              linear-gradient(155deg, #1B293C 0%, #111D30 100%);
+}
+.ux46-sanctuary-art {
+  position: relative; flex: 0 0 112px; height: 132px;
+  display: flex; align-items: center; justify-content: center;
+}
+.ux46-sanctuary-body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.ux46-quote {
+  font-size: 14px; line-height: 1.5; color: #F8FAFC;
+  background: rgba(16, 26, 43, 0.68); border: 1px solid rgba(243, 207, 131, 0.28);
+  border-radius: 12px; padding: 10px 12px;
+}
+.ux46-rates { display: flex; flex-wrap: wrap; gap: 8px; }
+.ux46-rate-chip {
+  font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+  background: rgba(16, 26, 43, 0.72); border: 1px solid #34445A;
+}
+.ux46-rate-chip.is-gold { color: #F3CF83; }
+.ux46-rate-chip.is-cyan { color: #7DD3FC; }
+
+/* 区块 3：境界成长 */
+.ux46-realm-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.ux46-realm-kicker { font-size: 12px; color: #94A3B8; }
+.ux46-realm-name { font-size: 17px; font-weight: 800; color: #F8FAFC; }
+.ux46-realm-btn {
+  min-height: 44px; padding: 0 16px; border-radius: 10px; border: 1px solid rgba(243, 207, 131, 0.45);
+  background: linear-gradient(180deg, #E5BC66, #C28A2B); color: #1A1205;
+  font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap;
+}
+.ux46-realm-btn.is-break {
+  background: linear-gradient(180deg, #86EFAC, #22C55E); color: #052E16; border-color: #86EFAC;
+}
+.ux46-realm-bar { display: flex; align-items: center; gap: 10px; }
+.ux46-realm-track {
+  flex: 1 1 auto; height: 10px; border-radius: 999px; background: rgba(16, 26, 43, 0.85);
+  border: 1px solid #34445A; overflow: hidden;
+}
+.ux46-realm-fill {
+  height: 100%; border-radius: 999px; background: linear-gradient(90deg, #38BDF8, #86EFAC);
+}
+.ux46-realm-num { font-size: 12px; font-weight: 700; color: #CBD5E1; white-space: nowrap; }
+
+/* 区块 4：核心行动按钮 */
+.ux46-actions {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+}
+.ux46-act-btn {
+  min-height: 68px; padding: 10px 8px; border-radius: 14px; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  border: 1.5px solid #34445A; color: #F8FAFC; background: #1B293C;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+.ux46-act-btn:active:not(:disabled) { transform: scale(0.98); }
+.ux46-act-btn:disabled { opacity: 0.78; cursor: default; }
+.ux46-act-ico { font-size: 18px; line-height: 1; }
+.ux46-act-btn b { font-size: 14px; font-weight: 800; color: #F8FAFC; }
+.ux46-act-btn small { font-size: 11px; color: #CBD5E1; }
+.ux46-act-btn--cult {
+  background: linear-gradient(180deg, #21527A, #163A59); border-color: rgba(125, 211, 252, 0.52);
+}
+.ux46-act-btn--work {
+  background: linear-gradient(180deg, #5A411B, #3E2C11); border-color: rgba(243, 207, 131, 0.5);
+}
+.ux46-act-btn--work.is-active {
+  border-color: #F3CF83; box-shadow: 0 0 0 2px rgba(243, 207, 131, 0.25);
+}
+.ux46-act-btn--fish {
+  background: linear-gradient(180deg, #1A4B3D, #12352B); border-color: rgba(134, 239, 172, 0.48);
+}
+.ux46-act-btn--fish.is-active {
+  border-color: #86EFAC; box-shadow: 0 0 0 2px rgba(134, 239, 172, 0.25);
+}
+
+/* 任务页迁移后的今日目标容器 */
+.ux46-task-goals { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+
+/* 全局深蓝顶栏高对比度修复（避免深底暗字） */
+.ux-topbar-date b, .ux-topbar-npc-name { color: #F8FAFC !important; }
+.ux-topbar-date span, .ux-topbar-npc-line { color: #CBD5E1 !important; }
+.ux-topbar .ux-shortcut { color: #E2E8F0 !important; }
+
+@media (max-width: 390px) {
+  .ux46-cave { padding: 10px 10px 18px; gap: 10px; }
+  .ux46-res-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ux46-sanctuary { flex-direction: column; text-align: center; gap: 10px; }
+  .ux46-rates { justify-content: center; }
+  .ux46-act-btn b { font-size: 13px; }
+}
