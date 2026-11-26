@@ -4055,7 +4055,7 @@ function renderCave() {
       '</div>' +
     '</div>' +
     '<div class="ux47-npc-bubble">' +
-      '<div class="ux47-npc-text"><span class="ux47-npc-name">小师妹：</span>“' + escHtml(npcDynamicLine(hud)) + '”</div>' +
+      '<div class="ux47-npc-text"><span class="ux47-npc-name">小师妹：</span>' + escHtml(npcDynamicLine(hud)) + '</div>' +
       img('face-xiaoshimei', 'ux47-npc-ava') +
     '</div>' +
     '<nav class="ux47-top-nav">' +
