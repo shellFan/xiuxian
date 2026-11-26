@@ -33,6 +33,15 @@ import type { TutorialStep } from '../services/tutorial-service';
 import type { IdleSettlementResult } from '../services/idle-service';
 import type { PromotionCheck } from '../services/promotion-service';
 import type { CultivationClickResult } from '../services/cultivation-service';
+import {
+  NextGoalAdvisorService,
+  type NextGoalAdviceResult,
+} from '../services/next-goal-advisor-service';
+import {
+  BattleDiagnosisService,
+  type BattleDiagnosisInput,
+  type BattleDiagnosisResult,
+} from '../services/battle-diagnosis-service';
 import type { TaskStartResult, TaskClaimResult, TaskConfig } from '../services/task-service';
 import type { IdleEfficiencyBreakdown } from '../services/idle-efficiency-service';
 import type { LeaderboardMetric, LeaderboardMetricMeta, LeaderboardView } from '../services/leaderboard-service';
@@ -1523,6 +1532,135 @@ export class GameFacade {
     return () => {
       for (const unsub of unsubscribers) unsub();
     };
+  }
+
+  // ── V44/V45 Next-Goal Advisor & Battle Diagnosis ──────────────────────────
+
+  private readonly nextGoalAdvisor = new NextGoalAdvisorService();
+  private readonly battleDiagnosis = new BattleDiagnosisService();
+  /** In-memory only (never saved): goalId -> expiresAtMs (10-min TTL). */
+  private readonly dismissedNextGoals = new Map<string, number>();
+
+  /**
+   * Read-only dynamic next-goal recommendation (Top 1 primary + Top 3 alternatives).
+   * Shared by WeChat, H5, and Electron so there is zero architecture dual-source.
+   */
+  public queryNextGoalAdvice(): NextGoalAdviceResult {
+    const nowMs = this.context.clockV2.now();
+    // Purge expired in-memory dismissals
+    for (const [id, exp] of this.dismissedNextGoals.entries()) {
+      if (exp <= nowMs) this.dismissedNextGoals.delete(id);
+    }
+
+    const p = this.context.player;
+    const activeIncident = this.context.incidents.presentableActive();
+    const hasBlockingIncident = !!(activeIncident && activeIncident.severity === 'S1');
+    const hasNonBlockingIncident = !!(activeIncident && activeIncident.severity !== 'S1');
+
+    const decisions = this.queryOfflineDecisions();
+    const blockingDecisionCount = decisions.session && decisions.session.status === 'PENDING'
+      ? Math.max(0, decisions.session.pendingEventIds.length - decisions.session.cursor)
+      : 0;
+
+    let canPromote = false;
+    try {
+      const check = this.context.promotionV2?.check?.();
+      canPromote = !!(check && check.allowed);
+    } catch { canPromote = false; }
+
+    let canRealmBreakthrough = false;
+    let realmName: string | undefined;
+    try {
+      const r = this.context.realm.getState();
+      if (r && r.status === 'TRIBULATION_PENDING') {
+        canRealmBreakthrough = true;
+        realmName = r.realmName;
+      }
+    } catch { canRealmBreakthrough = false; }
+
+    let claimableAlchemyCount = 0;
+    try {
+      const q = this.context.craft.getQueue();
+      claimableAlchemyCount = q.filter((item) => item.completesAtMs <= nowMs).length;
+    } catch { claimableAlchemyCount = 0; }
+
+    let claimableOfflineReward = false;
+    try {
+      const cp = p.lastSaveTime;
+      const sid = `offline-${Math.max(0, cp).toString(36)}`;
+      if (cp > 0 && nowMs - cp >= 60_000 && !this.context.offline.isSettled(sid)) {
+        claimableOfflineReward = true;
+      }
+    } catch { claimableOfflineReward = false; }
+
+    let kpiCompleted = true;
+    let kpiProgress = 1;
+    try {
+      kpiCompleted = this.context.kpi.isCurrentKpiCompleted();
+      const view = this.context.kpi.getView();
+      if (!kpiCompleted && view && view.items.length > 0) {
+        const sum = view.items.reduce((acc, it) => acc + Math.min(1, it.target > 0 ? it.progress / it.target : 0), 0);
+        kpiProgress = sum / view.items.length;
+      }
+    } catch { kpiCompleted = true; kpiProgress = 1; }
+
+    let canUpgradeTalent = false;
+    try {
+      const tState = this.context.talentTree.getState();
+      canUpgradeTalent = !!(tState && tState.available > 0);
+    } catch { canUpgradeTalent = false; }
+
+    return this.nextGoalAdvisor.advise({
+      nowMs,
+      hasBlockingIncident,
+      blockingIncidentTitle: activeIncident ? activeIncident.type : undefined,
+      blockingDecisionCount,
+      canPromote,
+      careerLevel: p.careerLevel,
+      canRealmBreakthrough,
+      realmName,
+      claimableAlchemyCount,
+      claimableOfflineReward,
+      hasNonBlockingIncident,
+      canChallengeBoss: false,
+      kpiCompleted,
+      kpiProgress,
+      canUpgradeTalent,
+      canUpgradeEquipment: false,
+      canCultivate: p.mind >= 5,
+      dismissedGoalIds: Array.from(this.dismissedNextGoals.keys()),
+    });
+  }
+
+  /**
+   * Temporarily dismiss a non-blocking goal recommendation for 10 minutes (in-memory only).
+   * P0 blocking items ('blocking:*') cannot be dismissed.
+   */
+  public dismissNextGoal(goalId: string): boolean {
+    if (!goalId || goalId.startsWith('blocking:')) return false;
+    const nowMs = this.context.clockV2.now();
+    this.dismissedNextGoals.set(goalId, nowMs + 10 * 60_000);
+    return true;
+  }
+
+  /** Read-only Boss defeat diagnosis enriched with current player actionability. */
+  public queryBattleDiagnosis(snapshot: BattleDiagnosisInput): BattleDiagnosisResult {
+    const p = this.context.player;
+    let canRealmBreakthrough = snapshot.canRealmBreakthrough;
+    if (canRealmBreakthrough === undefined) {
+      try { canRealmBreakthrough = this.context.realm.getState().status === 'TRIBULATION_PENDING'; } catch { canRealmBreakthrough = false; }
+    }
+    let canUpgradeTalent = snapshot.canUpgradeTalent;
+    if (canUpgradeTalent === undefined) {
+      try { canUpgradeTalent = this.context.talentTree.getState().available > 0; } catch { canUpgradeTalent = false; }
+    }
+    return this.battleDiagnosis.diagnose({
+      ...snapshot,
+      mind: snapshot.mind ?? p.mind,
+      maxMind: snapshot.maxMind ?? p.maxMind,
+      canRealmBreakthrough,
+      canUpgradeTalent,
+    });
   }
 
   // ── Lifecycle ─────────────────────────────────────────────────────────────

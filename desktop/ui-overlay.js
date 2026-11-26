@@ -438,7 +438,54 @@
   function popupLayer() { return $('#PopupLayer'); }
 
   var _startupWelcomePending = false;
+  var _startupWelcomeReadyAt = 0;
+  var _startupWelcomeShownInSession = false;
+  var _startupWelcomeRetryCount = 0;
+  var _startupWelcomeRetryTimer = null;
+  var _startupWelcomeDelayTimer = null;
+  var _startupWelcomeSessionId = '';
+  var _facadeInitialized = false;
+  var _activeModalId = null;
+  var _activeModalPriority = 0;
   var _modalRedispatchScheduled = false;
+  var MODAL_PRIORITY_MAP = {
+    S1: 9, PENDING: 8, BATTLE_SKILL: 8, PROMOTION: 7, TUTORIAL_CRITICAL: 6,
+    CRITICAL_MESSAGE: 5, WORKPLACE: 4, DAILY: 3, NORMAL_MESSAGE: 2, INFO: 1,
+  };
+  var MODAL_TRACE_MAX = 120;
+  var _modalTrace = [];
+  try { window.__MODAL_TRACE__ = _modalTrace; } catch (e) { /* non-browser env */ }
+
+  function recordModalTrace(event, modalId, priority, reason) {
+    var entry = {
+      ts: Date.now(),
+      event: event,
+      modalId: modalId || '',
+      sessionId: _startupWelcomeSessionId || '',
+      priority: typeof priority === 'number' ? priority : (MODAL_PRIORITY_MAP[priority] || 0),
+      reason: reason || '',
+    };
+    _modalTrace.push(entry);
+    if (_modalTrace.length > MODAL_TRACE_MAX) _modalTrace.shift();
+    return entry;
+  }
+
+  function scheduleStartupWelcomeRetry(sessionId, reason) {
+    if (_startupWelcomeRetryTimer) return;
+    if (_startupWelcomeRetryCount >= 3) {
+      recordModalTrace('suppressed', 'startup:welcome', 8, 'retry_exhausted:' + (reason || 'render_failed'));
+      _startupWelcomePending = false;
+      scheduleModalRedispatch();
+      return;
+    }
+    _startupWelcomeRetryCount += 1;
+    recordModalTrace('retry', 'startup:welcome', 8, 'attempt_' + _startupWelcomeRetryCount + ':' + (reason || 'render_failed'));
+    _startupWelcomeRetryTimer = setTimeout(function () {
+      _startupWelcomeRetryTimer = null;
+      if (sessionId !== _startupWelcomeSessionId) return;
+      if (_startupWelcomePending) dispatchNextModal();
+    }, 500);
+  }
 
   function scheduleModalRedispatch() {
     if (_modalRedispatchScheduled) return;
@@ -451,7 +498,12 @@
 
   function closePopup() {
     var layer = popupLayer();
+    var closingId = _activeModalId;
+    var closingPriority = _activeModalPriority;
     if (layer) layer.innerHTML = '';
+    _activeModalId = null;
+    _activeModalPriority = 0;
+    if (closingId) recordModalTrace('closed', closingId, closingPriority, 'closePopup');
     _adTimer && clearInterval(_adTimer); _adTimer = null;
     // V7.0 修复：弹窗层被清空时通知 V2 模块复位 _v2EventShowing。
     // 此前标志卡死会导致职场事件弹窗永远无法重现（maybeShowV2EventModal
@@ -546,7 +598,12 @@
     } catch (e) { return false; }
   }
   function dispatchNextModal(requestedAttempt) {
-    if (popupOpen()) return null;
+    if (popupOpen()) {
+      if (_startupWelcomePending) {
+        recordModalTrace('suppressed', 'startup:welcome', 8, 'popup_already_open:' + (_activeModalId || 'unknown'));
+      }
+      return null;
+    }
     var creating = creationStillActive();
     if (_prevCreating && !creating) _homeGraceUntil = Date.now() + 25000;
     _prevCreating = creating;
@@ -619,12 +676,34 @@
         },
       });
     }
-    if (_startupWelcomePending) {
+    if (_startupWelcomePending && !_startupWelcomeShownInSession) {
+      var sessionSnapshot = _startupWelcomeSessionId;
       candidates.push({
         id: 'startup:welcome', kind: 'PENDING', projection: null,
         open: function () {
-          _startupWelcomePending = false;
-          showWelcomeBackPopup();
+          recordModalTrace('requested', 'startup:welcome', 8, 'dispatch');
+          if (Date.now() < _startupWelcomeReadyAt) {
+            recordModalTrace('queued', 'startup:welcome', 8, 'startup_delay');
+            return { status: 'queued', reason: 'startup_delay' };
+          }
+          var result = showWelcomeBackPopup();
+          if (result && result.status === 'shown') {
+            _startupWelcomePending = false;
+            _startupWelcomeShownInSession = true;
+            _startupWelcomeRetryCount = 0;
+            recordModalTrace('shown', 'startup:welcome', 8, result.reason || 'rendered');
+            return result;
+          }
+          if (result && result.status === 'skipped') {
+            _startupWelcomePending = false;
+            recordModalTrace('skipped', 'startup:welcome', 8, result.reason || 'skipped');
+            scheduleModalRedispatch();
+            return result;
+          }
+          var failReason = (result && result.reason) || 'render_failed';
+          recordModalTrace('render_failed', 'startup:welcome', 8, failReason);
+          scheduleStartupWelcomeRetry(sessionSnapshot, failReason);
+          return { status: 'render_failed', reason: failReason };
         },
       });
     }
@@ -659,7 +738,19 @@
 
     var selected = f.queryNextPresentation(candidates);
     if (!selected) return null;
-    selected.open();
+    var selectedPriority = MODAL_PRIORITY_MAP[selected.kind] || 0;
+    if (selected.id !== 'startup:welcome') {
+      recordModalTrace('requested', selected.id, selectedPriority, 'dispatch');
+    }
+    var openResult = selected.open();
+    if (selected.id === 'startup:welcome' && (!openResult || openResult.status !== 'shown')) {
+      return null;
+    }
+    _activeModalId = selected.id;
+    _activeModalPriority = selectedPriority;
+    if (selected.id !== 'startup:welcome') {
+      recordModalTrace('shown', selected.id, selectedPriority, 'rendered');
+    }
     markPresentation(selected.kind);
     return selected.projection || null;
   }
@@ -862,8 +953,15 @@
 
   /* 回归欢迎摘要。文案、模拟结果与决策会话全部由 Facade 提供。 */
   function showWelcomeBackPopup() {
+    var options = arguments[0];
+    var forceReopen = !!(options && options.forceReopen);
+    if (_startupWelcomeShownInSession && !forceReopen) {
+      return { status: 'skipped', reason: 'already_shown_in_session' };
+    }
     var f = facade();
-    if (!f || typeof f.prepareWelcomeBackSummary !== 'function') return;
+    if (!f || typeof f.prepareWelcomeBackSummary !== 'function') {
+      return { status: 'render_failed', reason: 'facade_unavailable' };
+    }
     // ULTRA-DEEP（§193 HIGH 修复）：全新玩家（尚无职业/首日未开工）不弹'欢迎回来·离线简报'
     // —— 没有离线期却收到离线收益，认知混乱。仅当玩家已入职（有职业）才展示。
     // V5.8 修正：无 profession 字段的旧档若已有待决策/事故/任务，仍是回归玩家，必须展示
@@ -879,11 +977,18 @@
         (pFresh.offlineDecisionSession && pFresh.offlineDecisionSession.status === 'PENDING') ||
         (pFresh.gameDay && pFresh.gameDay.dayIndex > 1)
       );
-      if (pFresh && !hasRealHistory) { console.log('[UI] fresh player — skip welcome-back popup'); return; }
+      if (pFresh && !hasRealHistory) {
+        console.log('[UI] fresh player — skip welcome-back popup');
+        return { status: 'skipped', reason: 'fresh_player' };
+      }
     } catch (e) { /* fallthrough */ }
     var summary;
-    try { summary = f.prepareWelcomeBackSummary(); } catch (e) { return; }
-    if (!summary || !summary.settlementId || !summary.simulation) return;
+    try { summary = f.prepareWelcomeBackSummary(); } catch (e) {
+      return { status: 'render_failed', reason: 'prepare_summary_error:' + (e && e.message ? e.message : String(e)) };
+    }
+    if (!summary || !summary.settlementId || !summary.simulation) {
+      return { status: 'render_failed', reason: 'invalid_summary' };
+    }
 
     var simulation = summary.simulation;
     var decisions = summary.decisions || {};
@@ -893,7 +998,9 @@
       : 0;
     var pendingCount = Math.max(Number(simulation.pendingDecisionCount) || 0, decisionRemaining);
     /* 离线不足 60 秒且没有待决策内容时不弹简报——没有可领取或决策的事项。 */
-    if ((simulation.effectiveSeconds || 0) < 60 && pendingCount === 0) return;
+    if ((simulation.effectiveSeconds || 0) < 60 && pendingCount === 0) {
+      return { status: 'skipped', reason: 'offline_below_60s_and_no_pending' };
+    }
     var hasPending = decisionRemaining > 0 && !!decisions.current;
     /* V10.1（QA-BUG-013）：仅当收益未领取且有效时长 > 0 时展示广告双倍入口（已领取则只保留关闭按钮） */
     var canClaimOffline = simulation.effectiveSeconds > 0 &&
@@ -909,7 +1016,11 @@
       '<div class="ux-welcome-summary-row"><span>待你决策</span><b>' + fmtNum(pendingCount) + ' 项</b></div>' +
       '<div class="ux-welcome-summary-row"><span>新增事故</span><b>' + fmtNum(simulation.incidentsRaised) + ' 起</b></div>';
     var layer = popupLayer();
-    layer.innerHTML =
+    if (!layer) {
+      return { status: 'render_failed', reason: 'popup_layer_missing' };
+    }
+    try {
+      layer.innerHTML =
       '<div class="ux-modal-layer">' +
         '<div class="ux-popup ux-welcome-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
@@ -1006,10 +1117,17 @@
         },
         onCancel: function () {
           /* 取消不发放。广告弹窗与简报共用弹窗层，cancel 已清空整层——重建简报，玩家仍可正常领取。 */
-          showWelcomeBackPopup();
+          showWelcomeBackPopup({ forceReopen: true });
         },
       });
     });
+    } catch (e) {
+      return { status: 'render_failed', reason: 'dom_render_error:' + (e && e.message ? e.message : String(e)) };
+    }
+    if (!layer.innerHTML || layer.innerHTML.indexOf('ux-welcome-popup') === -1) {
+      return { status: 'render_failed', reason: 'dom_empty_after_render' };
+    }
+    return { status: 'shown', reason: forceReopen ? 'reopened_after_ad_cancel' : 'rendered' };
   }
 
   /* 按持久游标逐条处理 canonical pendingEvents；关闭后再次打开会从当前游标恢复。 */
@@ -1300,6 +1418,11 @@
       else stateText = (g.hour >= 18) ? '已下班' : '未开工';
     }
     var pending = pendingIssueCount();
+    /* V10.2 Daily-QA 玩法优化：移动端首页「修炼一次」原埋在折叠线下约 460px，
+       核心操作不可直达。顶栏快捷区新增修炼入口（复用委托路由 case 'cultivate'，
+       冷却中禁用），让玩家首屏即可修炼。 */
+    var cultCd = 0;
+    try { cultCd = cooldownOf('cultivate'); } catch (eCd) { cultCd = 0; }
     return '<div class="ux-topbar">' +
       '<div class="ux-brand">' + img('brand-title', 'ux-brand-title') + '</div>' +
       '<div class="ux-topbar-date"><b>' + escHtml(dateText) + '</b><span>' + escHtml(weekName) +
@@ -1309,6 +1432,7 @@
         '<span class="ux-topbar-npc-line">' + escHtml(npcDynamicLine(hud)) + '</span></div>' +
       (pending > 0 ? '<button class="ux-topbar-pending" data-action="openPending" title="点击处理">🚨 ' + pending + ' 件破事待处理</button>' : '') +
       '<nav class="ux-topbar-shortcuts">' +
+        '<button class="ux-shortcut" data-action="cultivate"' + (cultCd > 0 ? ' disabled' : '') + ' title="修炼一次"><span class="sc-ico">⚡</span><span>修炼</span></button>' +
         /* V8.0 V7.1：统一图标集替换 Emoji 主视觉（墨玉描金 ui-icons） */
         '<button class="ux-shortcut" data-action="openMessenger"><img class="sc-ico-img" src="ui-icons/shortcut-sword.png" alt=""><span>飞剑</span>' +
         (messengerBadgeCount() > 0 ? '<span class="ux-shortcut-badge">' + messengerBadgeCount() + '</span>' : '') + '</button>' +
@@ -3772,6 +3896,88 @@ function computeCaveGoal(hud, ab, promo) {
     cta: '继续战斗', nav: 'BATTLE' };
 }
 
+  /* ── V44-003/004：统一 GoalActionRouter 与首页「当前推荐目标」引导卡 ── */
+  var GOAL_ACTION_CTA_LABELS = {
+    RESOLVE_BLOCKING_INCIDENT: '立即处置',
+    PROMOTION_DEFENSE: '前往晋升',
+    REALM_BREAKTHROUGH: '前往渡劫',
+    CLAIM_REWARD: '前往领取',
+    RESOLVE_INCIDENT: '前往处理',
+    CHALLENGE_BOSS: '前往挑战',
+    COMPLETE_KPI: '推进 KPI',
+    KEY_MERGE: '前往合成',
+    UPGRADE_GROWTH: '前往强化',
+    ROUTINE_PROGRESS: '前往修炼',
+    FALLBACK: '查看洞府',
+  };
+
+  function resolveGoalRouteTarget(actionType, targetSystem) {
+    if (actionType === 'RESOLVE_BLOCKING_INCIDENT' || targetSystem === 'incident') return { mode: 'modal', target: 'incident' };
+    if (targetSystem === 'messenger') return { mode: 'nav', target: 'MESSENGER' };
+    if (actionType === 'PROMOTION_DEFENSE' || targetSystem === 'promotion') return { mode: 'nav', target: 'PROMOTION' };
+    if (actionType === 'REALM_BREAKTHROUGH' || targetSystem === 'realm') return { mode: 'nav', target: 'CULTIVATION' };
+    if (targetSystem === 'alchemy') return { mode: 'nav', target: 'CRAFT' };
+    if (targetSystem === 'offline') return { mode: 'modal', target: 'offline' };
+    if (actionType === 'CHALLENGE_BOSS' || targetSystem === 'battle') return { mode: 'nav', target: 'BATTLE' };
+    if (actionType === 'COMPLETE_KPI' || targetSystem === 'kpi') return { mode: 'nav', target: 'TASKS' };
+    if (actionType === 'KEY_MERGE' || targetSystem === 'merge') return { mode: 'nav', target: 'CAVE' };
+    if (targetSystem === 'talent') return { mode: 'nav', target: 'TALENTS' };
+    if (targetSystem === 'equipment') return { mode: 'nav', target: 'GROWTH' };
+    if (actionType === 'ROUTINE_PROGRESS' || targetSystem === 'cultivation') return { mode: 'nav', target: 'CULTIVATION' };
+    return { mode: 'nav', target: 'CAVE' };
+  }
+
+  function routeGoalAction(actionType, targetSystem) {
+    var route = resolveGoalRouteTarget(actionType, targetSystem);
+    if (route.mode === 'modal' && route.target === 'incident') {
+      dispatchNextModal({ id: 'pending:manual', kind: 'PENDING', projection: null, open: function () { showOfflineDecisionPopup(); } });
+      return route;
+    }
+    if (route.mode === 'modal' && route.target === 'offline') {
+      showWelcomeBackPopup({ forceReopen: true });
+      return route;
+    }
+    _screen = route.target;
+    _subPage = null;
+    fullRefresh();
+    return route;
+  }
+
+  try {
+    window.__GOAL_ACTION_ROUTER__ = {
+      resolve: resolveGoalRouteTarget,
+      route: routeGoalAction,
+    };
+  } catch (e) { /* non-browser */ }
+
+  function renderNextGoalAdvisorCard() {
+    var f = facade();
+    if (!f || typeof f.queryNextGoalAdvice !== 'function') return '';
+    var advice = null;
+    try { advice = f.queryNextGoalAdvice(); } catch (e) { return ''; }
+    var rec = advice && advice.primary;
+    if (!rec || !rec.actionable || rec.actionType === 'FALLBACK') return '';
+    var isBlocking = rec.priority >= 1000;
+    var showProgress = rec.progress > 0 && rec.progress < 1;
+    var pctVal = Math.round(rec.progress * 100);
+    var ctaLabel = GOAL_ACTION_CTA_LABELS[rec.actionType] || '前往处理';
+    var badgeText = isBlocking ? '紧急阻塞' : (rec.priority >= 850 ? '核心突破' : '当前推荐');
+    return '<section class="ux-next-goal-card' + (isBlocking ? ' is-blocking' : '') + '" data-goal-id="' + escHtml(rec.goalId) + '">' +
+      '<div class="ux-ng-head">' +
+        '<span class="ux-ng-badge">' + escHtml(badgeText) + '</span>' +
+        '<b class="ux-ng-title">' + escHtml(rec.title) + '</b>' +
+      '</div>' +
+      '<div class="ux-ng-reason">' + escHtml(rec.reason) + '</div>' +
+      (showProgress
+        ? '<div class="ux-ng-prog"><div class="ux-ng-prog-bar"><div class="ux-ng-prog-fill" style="width:' + pctVal + '%"></div></div><span>' + pctVal + '%</span></div>'
+        : '') +
+      '<div class="ux-ng-actions">' +
+        '<button type="button" class="ux-ng-btn ux-ng-btn--primary" data-action="goalRoute" data-goal-id="' + escHtml(rec.goalId) + '" data-goal-type="' + escHtml(rec.actionType) + '" data-goal-sys="' + escHtml(rec.targetSystem) + '">' + escHtml(ctaLabel) + ' ›</button>' +
+        (!isBlocking ? '<button type="button" class="ux-ng-btn ux-ng-btn--ghost" data-action="goalDismiss" data-goal-id="' + escHtml(rec.goalId) + '">换一个</button>' : '') +
+      '</div>' +
+    '</section>';
+  }
+
 function renderCave() {
   var hud = readHUD();
   if (!hud) return emptyState('⏳', '加载中...', '正在唤醒游戏数据');
@@ -3829,10 +4035,11 @@ function renderCave() {
   '</section>';
 
   /* ── C. 当前目标区：动态状态机 + 章节进度条 ── */
+  var nextGoalCard = renderNextGoalAdvisorCard();
   var goal = computeCaveGoal(hud, ab, promo);
   var chapterPct = ab ? Math.round(((ab.stage - 1) % 12) / 12 * 100) : 0;
   var chapterNum = ab ? Math.ceil(ab.stage / 12) : 1;
-  var goalCard = '<section class="ux91-goal ux91-goal--' + goal.kind + '">' +
+  var goalCard = nextGoalCard + '<section class="ux91-goal ux91-goal--' + goal.kind + '">' +
     '<div class="ux91-goal-kicker">' + goal.kicker + '</div>' +
     '<div class="ux91-goal-title">' + goal.title + '</div>' +
     (goal.desc ? '<div class="ux91-goal-desc">' + goal.desc + '</div>' : '') +
@@ -4827,6 +5034,39 @@ function renderGrowthPage() {
           closePopup();
           refresh();
           break;
+        case 'goalRoute': {
+          var fGoal = facade();
+          var targetGoalId = el.dataset.goalId || '';
+          var actionType = el.dataset.goalType || '';
+          var targetSystem = el.dataset.goalSys || '';
+          // Re-validate before routing so stale recommendations never misroute
+          if (fGoal && typeof fGoal.queryNextGoalAdvice === 'function') {
+            try {
+              var fresh = fGoal.queryNextGoalAdvice();
+              if (fresh && fresh.primary && fresh.primary.goalId === targetGoalId) {
+                actionType = fresh.primary.actionType;
+                targetSystem = fresh.primary.targetSystem;
+              } else if (fresh && fresh.primary && targetGoalId) {
+                toast('目标状态已更新，已为你刷新推荐', 'info');
+                fullRefresh();
+                break;
+              }
+            } catch (e) { /* fallback to dataset */ }
+          }
+          routeGoalAction(actionType, targetSystem);
+          break;
+        }
+        case 'goalDismiss': {
+          var fDismiss = facade();
+          var dismissId = el.dataset.goalId || '';
+          if (fDismiss && typeof fDismiss.dismissNextGoal === 'function' && dismissId) {
+            if (fDismiss.dismissNextGoal(dismissId)) {
+              toast('已暂缓该推荐（10 分钟内降低权重）', 'info');
+              fullRefresh();
+            }
+          }
+          break;
+        }
         case 'assignedDone': {
           var fDone = facade();
           if (!fDone) break;
@@ -5232,10 +5472,23 @@ function renderGrowthPage() {
       attempts += 1;
       if (facade()) {
         clearInterval(poll);
+        if (_facadeInitialized) return;
+        _facadeInitialized = true;
         console.log('[UI] GameFacade ready — switching to live data');
+        // BUG-003 修复：facade 就绪时立即占位 _startupWelcomePending（早于首次 refresh/subscribeEvents），
+        // 避免 1200ms 展示延迟窗口内被低优先级弹窗（周末活动/日结/职场事件）抢占 #PopupLayer。
+        _startupWelcomeSessionId = 'boot-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 10000).toString(36);
+        _startupWelcomeShownInSession = false;
+        _startupWelcomeRetryCount = 0;
+        _startupWelcomePending = true;
+        _startupWelcomeReadyAt = Date.now() + 1200;
+        recordModalTrace('queued', 'startup:welcome', 8, 'facade_ready_reserve');
         subscribeEvents();
-        setTimeout(function () {
-          _startupWelcomePending = true;
+        var bootSessionId = _startupWelcomeSessionId;
+        if (_startupWelcomeDelayTimer) clearTimeout(_startupWelcomeDelayTimer);
+        _startupWelcomeDelayTimer = setTimeout(function () {
+          _startupWelcomeDelayTimer = null;
+          if (bootSessionId !== _startupWelcomeSessionId) return;
           dispatchNextModal();
         }, 1200);
         refresh();

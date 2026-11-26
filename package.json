@@ -37,6 +37,10 @@
     "pc:pack": "cd desktop && npm run pack",
     "pc:pack:portable": "cd desktop && npm run pack:portable",
     "pc:serve": "node scripts/serve-web-desktop.cjs",
+    "analyze:package": "node scripts/analyze-package.cjs",
+    "analyze:package:ci": "node scripts/analyze-package.cjs --ci",
+    "analyze:package:baseline": "node scripts/analyze-package.cjs --baseline",
+    "analyze:pacing": "node scripts/analyze-pacing.cjs",
     "pretest": "node scripts/ensure-desktop-deps.cjs"
   },
   "dependencies": {
