@@ -321,6 +321,11 @@
   /* ── V2 事件 Modal（§125） ── */
 
   var _v2EventShowing = false;
+  /* V10.1 商业级移植：通知型事件（无选项）被任意路径关闭（✕/导航/遮罩）后，
+     60 秒内不再重新弹出（与旧事件系统的 _dismissedEventId 行为一致）。 */
+  var _v2DismissedEventId = null;
+  var _v2DismissedAt = 0;
+  var _v2AutoOpenEventId = null;
 
   /* V6.8 P0: a fresh save used to open with a RARE "加班幻觉" event modal that
      completely covered the 7-step character wizard. Never show optional event /
@@ -343,6 +348,10 @@
     } catch (e) { /* 查询失败不阻塞事件 */ }
     _v2EventShowing = true;
     var choices = fQuery('queryV2CurrentChoices') || [];
+    if (choices.length === 0 && def.id === _v2DismissedEventId && Date.now() - _v2DismissedAt < 60000) {
+      _v2EventShowing = false;
+      return;
+    }
     var layer = H.popupLayer();
     var optionsHtml;
     if (choices.length > 0) {
@@ -355,12 +364,17 @@
     } else {
       optionsHtml = '<div class="ux-dialog-actions"><button class="ux-btn ux-btn--gold ux-btn--md" data-vevent-choice="__auto">知道了</button></div>';
     }
+    /* V10.1 商业级移植：带选项的事件必须作答（locked 压住底部导航）；
+       纯通知事件解锁并加固定 ✕；关闭后 60s 内不再打扰。 */
+    var locked = choices.length > 0;
+    _v2AutoOpenEventId = locked ? null : def.id;
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer"' + (locked ? ' data-locked="1"' : '') + '>' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">' + H.escHtml(def.title) + '</span>' +
             '<span class="ux-event-tag">' + H.escHtml(def.rarity || '') + '</span>' +
+            (locked ? '' : '<button class="ux-close" data-vevent-dismiss title="关闭">✕</button>') +
           '</div>' +
           H.img('event-boss', 'ux-event-boss') +
           '<div class="ux-popup-card" style="margin-top:16px">' +
@@ -369,6 +383,16 @@
           '</div>' +
         '</div>' +
       '</div>';
+    var dismissBtn = layer.querySelector('[data-vevent-dismiss]');
+    if (dismissBtn) {
+      dismissBtn.addEventListener('click', function () {
+        _v2DismissedEventId = def.id;
+        _v2DismissedAt = Date.now();
+        _v2EventShowing = false;
+        H.closePopup();
+        H.refresh();
+      });
+    }
     /* 绑定必须覆盖两类按钮：带选项的 .ux-event-option 与无选项事件的「知道了」（ux-btn）。 */
     H.$$('[data-vevent-choice]', layer).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -433,7 +457,7 @@
     if (!options || !options.length) return;
     var layer = H.popupLayer();
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">周末安排</span>' +
@@ -489,7 +513,7 @@
       var stat = item.type === 'SALARY_EARNED' ? 'salary' : (item.type === 'CULTIVATION' ? 'cultivation' : 'performance');
       rows += H.reqRow(stat, H.kpiShortLabel(item.type), item.progress, item.target, item.completed, item.completed ? 'green' : 'orange');
     });
-    rows += H.reqRow('mind', '道心', hud.mind, hud.maxMind, hud.mind >= 30, 'green');
+    rows += H.reqRow('mind', '道心', hud.mind, hud.maxMind, hud.mind >= 30, 'green', { rightText: '达标线 ' + 30 });
     if (check.workdaysRequired > 0) {
       rows += H.reqRow('performance', '工作天数', check.workdaysCurrent, check.workdaysRequired, check.workdaysOk, 'blue');
     }
@@ -534,7 +558,7 @@
         }).join('') + '</div></div>';
     }).join('');
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">渡劫答辩</span>' +
@@ -567,7 +591,7 @@
       return '<span class="ux-sit-chip">' + H.escHtml(b.source) + ' ' + (b.value > 0 ? '+' : '') + b.value + '</span>';
     }).join(' ');
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">答辩结果</span>' +
@@ -746,7 +770,16 @@
     maybeShowCriticalMessage: maybeShowCriticalMessage,
     messengerIncidentBannerHtml: messengerIncidentBannerHtml,
     promotionPageHtml: promotionPageHtml,
-    notifyPopupClosed: function () { _v2EventShowing = false; },
+    notifyPopupClosed: function () {
+      /* V10.1 商业级移植：通知型事件被任意路径关闭（导航/遮罩/✕）时记入 60s 抑制，
+         防止每秒重弹；旗标一律复位，避免事件弹窗永久静默。 */
+      if (_v2EventShowing && _v2AutoOpenEventId) {
+        _v2DismissedEventId = _v2AutoOpenEventId;
+        _v2DismissedAt = Date.now();
+      }
+      _v2EventShowing = false;
+      _v2AutoOpenEventId = null;
+    },
     showDefenseModal: showDefenseModal,
   };
 })();

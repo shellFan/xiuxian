@@ -83,7 +83,13 @@ if (fs.existsSync(htmlPath)) {
   if (!html.includes('viewport')) {
     html = html.replace(
       '</head>',
-      '  <meta name="viewport" content="width=720,initial-scale=1">\n</head>'
+      '  <meta name="viewport" content="width=720,initial-scale=1,viewport-fit=cover">\n</head>'
+    );
+  } else if (!html.includes('viewport-fit=cover')) {
+    // V10.1 商业级：移动浏览器刘海屏安全区需要 viewport-fit=cover（配合 ui-overlay.css 的 env()）。
+    html = html.replace(
+      /(<meta[^>]*name="viewport"[^>]*content=")([^"]*)(")/,
+      (m, head, content, tail) => `${head}${content},viewport-fit=cover${tail}`
     );
   }
 

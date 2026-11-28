@@ -168,11 +168,17 @@
 
 .ux-nav {
   position: relative;
+  /* V10.1 商业级移植：导航浮在解锁型弹窗(z100)之上；锁定型(z150)仍覆盖导航。 */
+  z-index: 110;
   flex: none;
   height: 112px;
   display: flex;
   background: linear-gradient(180deg, #253c52 0%, var(--ink-nav) 90%);
   border-top: 2px solid rgba(240, 210, 140, 0.25);
+}
+/* V10.1 商业级移植：全宽度安全区（原 V9.0 只覆盖 ≤560px 窄屏）。 */
+@media (min-width: 561px) {
+  .ux-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }
 }
 /* V9.0：移动端底部导航适配（5 页 + 安全区 + 紧凑高度） */
 @media (max-width: 560px) {
@@ -1021,7 +1027,12 @@
   justify-content: center;
   animation: ux-fade-in 160ms ease;
 }
+/* V10.1 商业级移植：锁定型弹窗（必须作答）压住底部导航；解锁型导航(110)可点击。 */
+.ux-modal-layer[data-locked="1"] { z-index: 150; }
+/* 解锁型弹窗给导航让位：避免长内容滑入导航条下方。 */
+.ux-modal-layer:not([data-locked="1"]) .ux-popup { max-height: calc(100% - 128px); }
 .ux-popup {
+  position: relative;
   width: 560px;
   max-height: 86%;
   overflow-y: auto;
@@ -1031,6 +1042,16 @@
   border-radius: 20px;
   box-shadow: var(--shadow-pop);
   padding: 0 18px 22px;
+}
+/* V10.1 商业级移植：解锁型弹窗的固定浮动关闭按钮（不随内容滚动）。 */
+.ux-popup .ux-popup-float-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  font-size: 20px;
+  border-width: 2px;
 }
 .ux-popup::-webkit-scrollbar { display: none; }
 .ux-popup-card {
@@ -1285,7 +1306,7 @@
 .ux-work-today__timeline ul { margin: 5px 0 0; padding-left: 20px; }
 
 /* ── V4 PC dashboard components（基础样式，窄窗口纵向堆叠仍可用） ── */
-.ux-topbar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; }
+.ux-topbar { display: flex; align-items: center; gap: 10px; padding: 6px 10px; padding-top: calc(6px + env(safe-area-inset-top, 0px)); }
 .ux-topbar-clock b { font-size: 20px; }
 .ux-topbar-clock span { display: block; font-size: 12px; color: var(--text-ink-muted); }
 .ux-home { display: flex; flex-direction: column; gap: 8px; }
@@ -2174,6 +2195,22 @@ button.ux-journey--sec { cursor: pointer; }
 /* ═════════════════════════════════════════════════════════
    §23. V5.5 晋升页一屏（§66~§71）+ 任务页新分类（§75）
    ═════════════════════════════════════════════════════════ */
+/* V10.1 商业级移植：晋升指引横幅基础样式（原样式只写在 ≥900px 媒体查询里，
+   窄屏下整条裸奔：文字挤压/裁切、按钮换行错位）。 */
+.ux-promo-next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: rgba(240, 177, 60, 0.14);
+  border: 1.5px solid rgba(240, 210, 140, 0.45);
+}
+.ux-promo-next b { color: #ffd97a; font-size: 13.5px; flex: none; }
+.ux-promo-next i { font-style: normal; font-size: 12.5px; color: #dfe8f0; flex: 1; min-width: 160px; }
+.ux-promo-next .ux-btn { font-size: 13px; padding: 5px 12px; flex: none; }
 @media (min-width: 900px) {
   .ux-promo-stage { margin-bottom: 8px; }
   .ux-stage-img { height: 64px; margin-top: 2px; }

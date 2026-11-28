@@ -658,7 +658,7 @@
         open: function () {
           showDialog('S1 生产事故', '<b>' + escHtml(incidentTypeLabel(activeIncident.type)) + '</b><br>事故仍保留在正式状态中，请立即进入处置流程。', [
             { label: '立即处理', cls: 'gold', onClick: function () { openIncidentHandling(activeIncident); } },
-          ]);
+          ], { locked: true });
         },
       });
     }
@@ -672,7 +672,7 @@
         open: function () {
           showDialog((activeIncident.severity || '事故') + ' 线上事故', '<b>' + escHtml(incidentTypeLabel(activeIncident.type)) + '</b><br>这是当前唯一的正式事故，请进入处置现场。', [
             { label: '立即处理', cls: 'gold', onClick: function () { openIncidentHandling(activeIncident); } },
-          ]);
+          ], { locked: true });
         },
       });
     }
@@ -756,20 +756,24 @@
   }
 
   /* 通用对话框 */
-  function showDialog(title, bodyHtml, actions) {
+  /* 通用对话框
+     opts: { locked: 'true' 时遮罩层压住底部导航，必须通过按钮处理（S1/确认类） } */
+  function showDialog(title, bodyHtml, actions, opts) {
     var layer = popupLayer();
     if (!layer) return;
+    var locked = opts && opts.locked;
     var btns = (actions || []).map(function (a, i) {
       return '<button class="ux-btn ux-btn--' + (a.cls || 'gray') + ' ux-btn--md" data-idx="' + i + '">' + escHtml(a.label) + '</button>';
     }).join('');
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer"' + (locked ? ' data-locked="1"' : '') + '>' +
         '<div class="ux-popup ux-dialog">' +
           '<div class="ux-popup-card">' +
             '<div class="ux-dialog-title">' + escHtml(title) + '</div>' +
             '<div class="ux-dialog-body">' + bodyHtml + '</div>' +
             '<div class="ux-dialog-actions">' + btns + '</div>' +
           '</div>' +
+          (locked ? '' : '<button class="ux-close ux-popup-float-close" data-action="popupDismiss" title="关闭">✕</button>') +
         '</div>' +
       '</div>';
     $$('.ux-dialog-actions .ux-btn', layer).forEach(function (b) {
@@ -854,7 +858,7 @@
     if (!layer) return;
     var seconds = 3;
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">广告弹窗</span>' +
@@ -906,7 +910,7 @@
 
     var layer = popupLayer();
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">离线收益窗</span>' +
@@ -1152,7 +1156,7 @@
       : '';
     var layer = popupLayer();
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup ux-welcome-popup">' +
           '<div class="ux-header" style="height:84px;border-radius:16px 16px 0 0;margin:0 -18px 16px">' +
             '<span class="ux-header-title">处理破事</span>' +
@@ -1975,7 +1979,7 @@
           return '<button class="ux-event-option" data-battle-skill="' + escHtml(id) + '"><span>' + escHtml(name) + '</span><span class="opt-effects">' + escHtml(desc) + '</span></button>';
         }).join('');
         layer.innerHTML =
-          '<div class="ux-modal-layer">' +
+          '<div class="ux-modal-layer" data-locked="1">' +
             '<div class="ux-popup">' +
               '<div class="ux-header" style="height:70px;border-radius:16px 16px 0 0;margin:0 -18px 14px"><span class="ux-header-title">升级！选择你的道</span></div>' +
               '<div class="ux-popup-card"><div class="ux-event-options">' + opts + '</div></div>' +
@@ -2001,7 +2005,7 @@
       if (rewardHtml) {
         var rewardLayer = popupLayer();
         if (rewardLayer) {
-          rewardLayer.innerHTML = '<div class="ux-modal-layer">' + rewardHtml + '</div>';
+          rewardLayer.innerHTML = '<div class="ux-modal-layer" data-locked="1">' + rewardHtml + '</div>';
           $$('.ux-bc-card[data-action="battleRewardPick"]', rewardLayer).forEach(function (b) {
             b.addEventListener('click', function () {
               BC.handleRewardPick(b.getAttribute('data-card'));
@@ -2085,7 +2089,7 @@
     var layer2 = popupLayer();
     if (!layer2) return;
     layer2.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:70px;border-radius:16px 16px 0 0;margin:0 -18px 14px"><span class="ux-header-title">' + title + '</span></div>' +
           '<div class="ux-popup-card">' +
@@ -2151,7 +2155,7 @@
         '<span class="opt-effects">' + escHtml(b.desc) + ' · HP ' + b.baseHp + ' · 攻 ' + b.baseAttack + '</span></button>';
     }).join('');
     layer.innerHTML =
-      '<div class="ux-modal-layer">' +
+      '<div class="ux-modal-layer" data-locked="1">' +
         '<div class="ux-popup">' +
           '<div class="ux-header" style="height:70px;border-radius:16px 16px 0 0;margin:0 -18px 14px"><span class="ux-header-title">选择 Build 进入项目</span></div>' +
           '<div class="ux-popup-card"><div class="ux-event-options">' + cards + '</div>' +
@@ -2968,7 +2972,7 @@
       rows += reqRow(stat, kpiShortLabel(item.type), item.progress, item.target, item.completed, item.completed ? 'green' : 'orange');
     });
     /* 道心 (影响渡劫成功率) */
-    rows += reqRow('mind', '道心', hud.mind, hud.maxMind, hud.mind >= 30, 'green');
+    rows += reqRow('mind', '道心', hud.mind, hud.maxMind, hud.mind >= 30, 'green', { rightText: '达标线 ' + 30 });
     var reqHtml = '<div class="ux-card"><div class="ux-req-rows">' + rows + '</div>' +
       '<div class="ux-promo-note">满足全部条件后可进行渡劫晋升 · 当前成功率 ' + Math.floor(promo.probability) + '%</div></div>';
 
@@ -2988,15 +2992,16 @@
     return { MERGE_COUNT: '完成任务', WORK_SECONDS: '工作时长', CULTIVATION: '修为达标', SALARY_EARNED: '累计工资', EVENT_RESOLVED: '处理事件' }[type] || '任务';
   }
 
-  function reqRow(stat, label, cur, req, ok, fill) {
-    var numsRight = req > 0 ? '/ ' + fmtNum(req) : '已达标';
+  function reqRow(stat, label, cur, req, ok, fill, opts) {
+    var numsRight = (opts && opts.rightText) || (req > 0 ? '/ ' + fmtNum(req) : '已达标');
     return '<div class="ux-req-row">' + icon(stat) +
       '<span class="ux-req-label">' + escHtml(label) + '</span>' +
       '<div class="ux-req-mid">' +
         '<div class="ux-req-nums"><span>' + fmtNum(cur) + '</span><span>' + numsRight + '</span></div>' +
         '<div class="ux-progress" style="height:20px"><div class="ux-progress-fill ux-progress-fill--' + fill + '" style="width:' + pct(cur, req) + '%"></div></div>' +
       '</div>' +
-      '<span class="ux-check' + (ok ? '' : ' ux-check--pending') + '">✓</span></div>';
+      /* V10.1 商业级移植：未达成显示 ✗，不再用灰色 ✓ 误导玩家 */
+      '<span class="ux-check' + (ok ? '' : ' ux-check--pending') + '">' + (ok ? '✓' : '✗') + '</span></div>';
   }
 
   /* ── 6e. 宗门 ── */
@@ -4410,6 +4415,12 @@ function renderGrowthPage() {
 
   function renderShell() {
     var overlay = $('#UiOverlay');
+    /* V10.1 商业级移植：fullRefresh 重建 DOM 会连带清空 PopupLayer——等同一次弹窗关闭，
+       必须通知 V2 复位展示旗标，否则导航后事件弹窗永久静默（closePopup 已有同款通知）。 */
+    var dyingLayer = $('#PopupLayer');
+    if (dyingLayer && dyingLayer.innerHTML.trim() !== '') {
+      try { if (window.V2UI && typeof window.V2UI.notifyPopupClosed === 'function') window.V2UI.notifyPopupClosed(); } catch (e) { /* noop */ }
+    }
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'UiOverlay';
@@ -4636,6 +4647,11 @@ function renderGrowthPage() {
       }
     });
     overlay.onclick = function (e) {
+      /* V10.1 商业级移植：点击解锁型弹窗遮罩空白处直接关闭（锁定型必须作答）。 */
+      if (e.target && e.target.classList && e.target.classList.contains('ux-modal-layer')) {
+        if (e.target.dataset.locked !== '1') { closePopup(); refresh(); }
+        return;
+      }
       var el = e.target.closest ? e.target.closest('[data-action],[data-nav],[data-select-action],[data-open-conversation],[data-reply],[data-choose-profession],[data-goto-page],[data-tasktab],[data-crafttab],[data-lbtab],[data-ftab],[data-achtab],[data-codex-tab],[data-creation-action],[data-creation-choice],[data-enemy-uid],[data-ai-npc],[data-ai-send]') : null;
       if (!el) return;
 
@@ -4802,12 +4818,16 @@ function renderGrowthPage() {
       }
       if (el.dataset.nav) {
         var tab = el.dataset.nav;
+        /* V10.1 商业级移植：导航不再被解锁型弹窗阻断——点导航自动关闭弹窗再切换。
+           锁定型弹窗（data-locked）z-index 压住导航，本分支对真实点击不可达。 */
+        if (popupOpen()) closePopup();
         var hadSubPage = !!_subPage;
         _subPage = null;
         if (_screen !== tab || hadSubPage) { _screen = tab; fullRefresh(); }
         return;
       }
       var act = el.dataset.action;
+      if (act === 'popupDismiss') { closePopup(); refresh(); return; }
       if (!act) {
         /* 页内 tab 切换 */
         if (el.dataset.tasktab) { _taskTab = el.dataset.tasktab; refresh(); }
@@ -5375,7 +5395,7 @@ function renderGrowthPage() {
             showDialog('转宗确认', '转宗需要 <b>24 小时</b>冷却，确定要转投 ' + escHtml(sectName) + ' 吗？', [
               { label: '取消', cls: 'gray' },
               { label: '确定转宗', cls: 'gold', onClick: function () { cmdResult('changeSect', '已转投新宗门', sectId); } },
-            ]);
+            ], { locked: true });
           }
           break;
         }
@@ -5423,7 +5443,7 @@ function renderGrowthPage() {
                 refresh();
               },
             },
-          ]);
+          ], { locked: true });
           break;
       }
     };
