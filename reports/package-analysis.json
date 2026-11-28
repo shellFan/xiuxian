@@ -1,0 +1,392 @@
+{
+  "generatedAt": "2026-11-26T10:53:18.047Z",
+  "thresholds": {
+    "wechatMainPassBytes": 2097152,
+    "wechatMainWarnBytes": 3145728,
+    "wechatMainRcSafeBytes": 3984589,
+    "wechatMainFailBytes": 4194304,
+    "imageWarnBytes": 262144,
+    "imageCriticalBytes": 524288,
+    "deltaWarnBytes": 102400,
+    "deltaHighRiskBytes": 256000,
+    "topN": 30
+  },
+  "wechat": {
+    "name": "WeChat MiniGame",
+    "exists": true,
+    "dir": "D:\\git\\fan\\xiuxian\\release\\wechat",
+    "totalBytes": 11983228,
+    "fileCount": 62,
+    "mainBytes": 11983228,
+    "mainFiles": 62,
+    "subpackages": [],
+    "gateStatus": "FAIL",
+    "categories": {
+      "scripts-other": 1202886,
+      "json-config": 702475,
+      "images": 5381498,
+      "engine-wasm": 820628,
+      "engine-js": 3260839,
+      "business-src": 614902
+    },
+    "topFiles": [
+      {
+        "rel": "cocos-js/_virtual_cc-36d03eac.js",
+        "size": 3194634,
+        "category": "engine-js"
+      },
+      {
+        "rel": "assets/main/native/ed/ede466c5-53d8-4083-902e-1f3f4916f98e.png",
+        "size": 2763403,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/7b/7b9fa0d8-5883-47ce-8d83-b0ddf2792796.png",
+        "size": 2318550,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/index.js",
+        "size": 1025041,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "assets/internal/import/0f/0fcbd05f8.json",
+        "size": 628724,
+        "category": "json-config"
+      },
+      {
+        "rel": "src/chunks/bundle.js",
+        "size": 591402,
+        "category": "business-src"
+      },
+      {
+        "rel": "cocos-js/assets/bullet.release.wasm-10f8cbd4.wasm",
+        "size": 468807,
+        "category": "engine-wasm"
+      },
+      {
+        "rel": "cocos-js/assets/spine-17c81aa0.wasm",
+        "size": 351821,
+        "category": "engine-wasm"
+      },
+      {
+        "rel": "assets/main/native/76/76b237bb-d72e-5060-895a-1c6a24779604.png",
+        "size": 156319,
+        "category": "images"
+      },
+      {
+        "rel": "web-adapter.js",
+        "size": 90051,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "assets/main/native/61/617eaa63-c091-5b52-afa8-0bad585eb8e9.png",
+        "size": 82921,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/import/0c/0c823a272.json",
+        "size": 65801,
+        "category": "json-config"
+      },
+      {
+        "rel": "assets/internal/index.js",
+        "size": 42615,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "cocos-js/spine.wasm-1c40c461.js",
+        "size": 28652,
+        "category": "engine-js"
+      },
+      {
+        "rel": "cocos-js/bullet.release.wasm-d22334c3.js",
+        "size": 26526,
+        "category": "engine-js"
+      },
+      {
+        "rel": "engine-adapter.js",
+        "size": 20391,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "first-screen.js",
+        "size": 18878,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "logo.png",
+        "size": 14496,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/cf/cfa10e00-abcd-5cca-8102-d8296e585fa1.png",
+        "size": 11670,
+        "category": "images"
+      },
+      {
+        "rel": "slogan.png",
+        "size": 11482,
+        "category": "images"
+      },
+      {
+        "rel": "cocos-js/cc.js",
+        "size": 10472,
+        "category": "engine-js"
+      },
+      {
+        "rel": "src/polyfills.bundle.js",
+        "size": 8394,
+        "category": "business-src"
+      },
+      {
+        "rel": "src/system.bundle.js",
+        "size": 8319,
+        "category": "business-src"
+      },
+      {
+        "rel": "src/effect.bin",
+        "size": 4032,
+        "category": "business-src"
+      },
+      {
+        "rel": "assets/main/native/f4/f46eee6e-666c-5439-817e-789ba824be37.png",
+        "size": 3557,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/2c/2cff5926-e792-5bdd-88ff-230deff076e0.png",
+        "size": 3404,
+        "category": "images"
+      },
+      {
+        "rel": "application.js",
+        "size": 3302,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "assets/internal/config.json",
+        "size": 3219,
+        "category": "json-config"
+      },
+      {
+        "rel": "assets/main/native/ec/ec98f9ee-38ab-5351-b784-6b9917f660d1.png",
+        "size": 3112,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/ac/ac0a1235-c8c1-5442-89cb-b69ac089bb91.png",
+        "size": 2931,
+        "category": "images"
+      }
+    ],
+    "largeImages": [
+      {
+        "rel": "assets/main/native/ed/ede466c5-53d8-4083-902e-1f3f4916f98e.png",
+        "size": 2763403,
+        "severity": "CRITICAL"
+      },
+      {
+        "rel": "assets/main/native/7b/7b9fa0d8-5883-47ce-8d83-b0ddf2792796.png",
+        "size": 2318550,
+        "severity": "CRITICAL"
+      }
+    ],
+    "duplicates": [],
+    "wastedDuplicateBytes": 0,
+    "recommendations": [
+      "裁剪未使用的引擎 WASM 模块（当前 801.4 KB，优先检查 spine/bullet/3D物理）",
+      "压缩或降分辨率 2 张大图（≥256KB，合计 4.85 MB）",
+      "在 Cocos 构建面板中为非首屏资源配置微信 subpackages 分包"
+    ]
+  },
+  "h5": {
+    "name": "H5 Web-Mobile",
+    "exists": true,
+    "dir": "D:\\git\\fan\\xiuxian\\release\\h5",
+    "totalBytes": 14048066,
+    "fileCount": 58,
+    "mainBytes": 14048066,
+    "mainFiles": 58,
+    "subpackages": [],
+    "gateStatus": "INFO",
+    "categories": {
+      "scripts-other": 1074120,
+      "json-config": 1137334,
+      "images": 5355520,
+      "engine-wasm": 820628,
+      "engine-js": 5006018,
+      "other": 3402,
+      "business-src": 651044
+    },
+    "topFiles": [
+      {
+        "rel": "cocos-js/_virtual_cc-6740f867.js",
+        "size": 3361703,
+        "category": "engine-js"
+      },
+      {
+        "rel": "assets/main/native/ed/ede466c5-53d8-4083-902e-1f3f4916f98e.png",
+        "size": 2763403,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/7b/7b9fa0d8-5883-47ce-8d83-b0ddf2792796.png",
+        "size": 2318550,
+        "category": "images"
+      },
+      {
+        "rel": "assets/internal/import/0f/0fcbd05f8.json",
+        "size": 1064241,
+        "category": "json-config"
+      },
+      {
+        "rel": "assets/main/index.js",
+        "size": 1027385,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "cocos-js/bullet.release.asm-eb6c5266.js",
+        "size": 939563,
+        "category": "engine-js"
+      },
+      {
+        "rel": "src/chunks/bundle.js",
+        "size": 598104,
+        "category": "business-src"
+      },
+      {
+        "rel": "cocos-js/spine.asm-0201ae63.js",
+        "size": 581361,
+        "category": "engine-js"
+      },
+      {
+        "rel": "cocos-js/assets/bullet.release.wasm-10f8cbd4.wasm",
+        "size": 468807,
+        "category": "engine-wasm"
+      },
+      {
+        "rel": "cocos-js/assets/spine-17c81aa0.wasm",
+        "size": 351821,
+        "category": "engine-wasm"
+      },
+      {
+        "rel": "assets/main/native/76/76b237bb-d72e-5060-895a-1c6a24779604.png",
+        "size": 156319,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/61/617eaa63-c091-5b52-afa8-0bad585eb8e9.png",
+        "size": 82921,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/import/0c/0c823a272.json",
+        "size": 65801,
+        "category": "json-config"
+      },
+      {
+        "rel": "cocos-js/assets/spine.js.mem-dc937d48.bin",
+        "size": 57346,
+        "category": "engine-js"
+      },
+      {
+        "rel": "assets/internal/index.js",
+        "size": 42615,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "cocos-js/spine.wasm-b43d535d.js",
+        "size": 28652,
+        "category": "engine-js"
+      },
+      {
+        "rel": "cocos-js/bullet.release.wasm-a6e1b902.js",
+        "size": 26526,
+        "category": "engine-js"
+      },
+      {
+        "rel": "src/settings.json",
+        "size": 21859,
+        "category": "business-src"
+      },
+      {
+        "rel": "src/polyfills.bundle.js",
+        "size": 14750,
+        "category": "business-src"
+      },
+      {
+        "rel": "src/system.bundle.js",
+        "size": 12259,
+        "category": "business-src"
+      },
+      {
+        "rel": "assets/main/native/cf/cfa10e00-abcd-5cca-8102-d8296e585fa1.png",
+        "size": 11670,
+        "category": "images"
+      },
+      {
+        "rel": "cocos-js/cc.js",
+        "size": 10490,
+        "category": "engine-js"
+      },
+      {
+        "rel": "src/effect.bin",
+        "size": 4032,
+        "category": "business-src"
+      },
+      {
+        "rel": "assets/main/native/f4/f46eee6e-666c-5439-817e-789ba824be37.png",
+        "size": 3557,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/2c/2cff5926-e792-5bdd-88ff-230deff076e0.png",
+        "size": 3404,
+        "category": "images"
+      },
+      {
+        "rel": "application.js",
+        "size": 3302,
+        "category": "scripts-other"
+      },
+      {
+        "rel": "assets/internal/config.json",
+        "size": 3219,
+        "category": "json-config"
+      },
+      {
+        "rel": "assets/main/native/ec/ec98f9ee-38ab-5351-b784-6b9917f660d1.png",
+        "size": 3112,
+        "category": "images"
+      },
+      {
+        "rel": "assets/main/native/ac/ac0a1235-c8c1-5442-89cb-b69ac089bb91.png",
+        "size": 2931,
+        "category": "images"
+      },
+      {
+        "rel": "index.html",
+        "size": 2119,
+        "category": "other"
+      }
+    ],
+    "largeImages": [
+      {
+        "rel": "assets/main/native/ed/ede466c5-53d8-4083-902e-1f3f4916f98e.png",
+        "size": 2763403,
+        "severity": "CRITICAL"
+      },
+      {
+        "rel": "assets/main/native/7b/7b9fa0d8-5883-47ce-8d83-b0ddf2792796.png",
+        "size": 2318550,
+        "severity": "CRITICAL"
+      }
+    ],
+    "duplicates": [],
+    "wastedDuplicateBytes": 0,
+    "recommendations": []
+  },
+  "delta": null
+}

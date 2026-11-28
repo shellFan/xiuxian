@@ -552,7 +552,8 @@ function sanitizeDeckPresetExcludesRecord(value: unknown): Record<string, string
   for (const [slot, ids] of Object.entries(value)) {
     if ((slot !== '1' && slot !== '2' && slot !== '3') || !Array.isArray(ids)) continue;
     const clean = ids.filter((id): id is string => isString(id) && id.length > 0 && id.length <= 64);
-    out[slot] = [...new Set(clean)].slice(0, 60);
+    // Array.from, NOT spread — Cocos transpile turns [...new Set(x)] into [Set] (F02, QA BUG-001)
+    out[slot] = Array.from(new Set(clean)).slice(0, 60);
   }
   return out;
 }

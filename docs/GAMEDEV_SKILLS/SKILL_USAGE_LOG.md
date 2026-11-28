@@ -52,3 +52,14 @@
 **未使用**：card-game、dialogue-systems、game-ai、audio-design、performance-optimization（本轮无对应任务面；路由表已备）。
 
 **并行会话说明**：本轮检测到并行会话在同一工作区产出 `ART_ASSET_GUIDELINES.md`（资产实测基线更细，予以采纳）与 `scripts/check-gamedev-skills.cjs`（予以采纳并执行）；其余 13 份文档与 AGENTS.md 增补为本会话产出。提交前按 QA_GUIDELINES §5.3 做了逐文件甄别。
+
+## 2026-11-23（每日 7 点回归：全量测试 + UI 展开不全修复 + 玩法优化）
+
+| 任务 | 技能 | 应用点 | 产出 |
+|---|---|---|---|
+| 矮视口战斗舞台压缩 | game-ui-ux | 精确视口仿真（CDP Emulation）替代被 Windows 钳制的窗口尺寸；折叠线可达性审计；同特异性规则须置于文件末尾 | ui-overlay.css 末尾 `max-height:740px` 压缩块；360x640 操作行首屏可见（verify-results.json battleAllVisible=true） |
+| 窄屏顶栏紧凑化 | game-ui-ux | 品牌图 372px 挤压日期列的根因定位；缩小品牌图后深色墨字失底色，补桌面同款米色底板保证对比度 | ui-overlay.css ≤560px 顶栏块 + ≤374px 单行 7 快捷入口；前后截图 fix-verify/topbar-*.png |
+| 顶栏修炼快捷入口 | game-ui-ux + game-feel | 核心操作（修炼一次）移动端埋在折叠线下 ~460px；复用委托路由 case 'cultivate' 与冷却禁用态，game-feel 点击反馈自动生效 | ui-overlay.js homeTopbarHtml ⚡修炼入口；verify exp 0→10 |
+| 每日全流程真实游玩探针 | game-ui-ux | 三竖屏（390x844/360x640/414x896）真实游玩 + UI 展开审计（面板越界/内容截断/底栏遮挡） | scripts/daily-qa/daily-playthrough-probe.cjs + ai/reports/2026-11-23-daily/ |
+
+**outOfScopeFindings**：卡牌战事件弹窗 `.ux-modal-layer` 在 360x640 顶部超出 12px（背景层视觉瑕疵，弹窗内容经 max-height 86% 自适应未受影响）；首页「修炼一次」卡片在 4236px 长页中仍建议前移（本次以顶栏快捷入口兜底）。

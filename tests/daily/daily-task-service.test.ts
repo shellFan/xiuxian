@@ -4,6 +4,7 @@ import { FakeClock } from '../../assets/scripts/core/clock';
 import { GameContext } from '../../assets/scripts/core/game-context';
 import { PlayerData } from '../../assets/scripts/model/player-data';
 import { DailyTaskService, selectDailyTaskSet, type DailyTaskBundle } from '../../assets/scripts/services/daily-task-service';
+import { CultivationService } from '../../assets/scripts/services/cultivation-service';
 import { MemoryStorageAdapter } from '../../assets/scripts/services/storage-adapter';
 import { SaveService } from '../../assets/scripts/services/save-service';
 import type { DailyTaskConfig } from '../../assets/scripts/model/config-types';
@@ -216,6 +217,37 @@ function testCompletedCountAndTotalCount(): void {
 
 /* ── DAILY-TASK-POOL-V1：随机池契约 ─────────────────────────────────────────── */
 
+// QA BUG-002 回归（V10.2 终验）：CULTIVATE_3 此前无生产调用点，任务永远 0/3。
+// 修复后 cultivation-service.cultivate() 成功路径必须真实接线 addProgress('CULTIVATE_3', 1)。
+function testCultivateWiresCultivate3Progress(): void {
+  const { context, clock } = createContext();
+  // 用仅含 CULTIVATE_3 的 bundle 替换 context 服务，避免依赖真实池的按日抽取结果
+  const bundle: DailyTaskBundle = {
+    tasks: [{ id: 'cultivate-3', type: 'CULTIVATE_3', name: '修炼3次', description: '完成3次修炼操作', target: 3, reward: { salary: 60, cultivation: 40 } }],
+  };
+  (context as unknown as { dailyTasks: DailyTaskService }).dailyTasks = new DailyTaskService(context, bundle, { clock });
+  // CultivationService 默认使用 SystemClock（真实 3s 冷却）——注入同一 FakeClock 以便确定性测试
+  (context as unknown as { cultivation: CultivationService }).cultivation = new CultivationService(context, { clock });
+  context.dailyTasks.refresh();
+  const before = context.dailyTasks.getProgress().find((t) => t.type === 'CULTIVATE_3');
+  assert.ok(before, 'cultivate-3 task should be in bundle');
+  assert.equal(before.progress, 0);
+  clock.advance(4000); // 初始 lastCultivateTime=0，先推进时钟脱离冷却原点
+  for (let i = 0; i < 3; i += 1) {
+    const r = context.cultivation.cultivate();
+    assert.ok(r.cultivationExp > 0, `cultivation ${i + 1} must succeed`);
+    clock.advance(4000); // 清冷却（3s）
+  }
+  const after = context.dailyTasks.getProgress().find((t) => t.type === 'CULTIVATE_3');
+  assert.ok(after, 'cultivate-3 task should still be present');
+  assert.equal(after.progress, 3);
+  assert.equal(after.completed, true);
+  // 奖励可领取
+  const salaryBefore = context.player.salary;
+  context.dailyTasks.claim('cultivate-3');
+  assert.equal(context.player.salary, salaryBefore + 60);
+}
+
 function testPoolSelectionIsDeterministicSameDay(): void {
   const a = createContext();
   const b = createContext();
@@ -295,4 +327,5 @@ testPoolSelectionIsDeterministicSameDay();
 testPoolRespectsBudgetCapByDegradation();
 testPoolGatesExcludeUnavailableTypes();
 testPoolExcludesPromotionAtMaxLevel();
+testCultivateWiresCultivate3Progress();
 console.log('daily task service tests passed');

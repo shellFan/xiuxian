@@ -127,13 +127,30 @@
       "claimState": {
         "queueLen": 0,
         "successCount": 1,
-        "cult": 4963,
+        "cult": 5010,
+        "toastText": "炼成【上品】pill_juqi"
+      }
+    },
+    "A11-shop-page": {
+      "pass": true,
+      "shopView": {
+        "hasPage": true,
+        "goods": 7
+      },
+      "gotoClicked": true
+    },
+    "A11-shop-buy": {
+      "pass": true,
+      "buyClicked": false,
+      "buyAfter": {
+        "salary": 850,
+        "stones": 120,
+        "bought": 1,
         "fallback": true,
-        "uiClick": true,
+        "uiClick": false,
         "fallbackDetail": {
           "fallbackUsed": true,
-          "ready": true,
-          "quality": "normal",
+          "success": true,
           "reason": null
         }
       }

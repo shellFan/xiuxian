@@ -149,6 +149,9 @@ export class CultivationService {
         combo,
       });
       this.context.events.emit('gameSaved', { reason: 'economy' });
+      // QA BUG-002（V10.2 终验）：每日任务「修炼3次」进度接线缺失修复 —
+      // CULTIVATE_3 此前无任何生产调用点，任务永远 0/3、奖励不可达。
+      this.context.dailyTasks.addProgress('CULTIVATE_3', 1);
     } catch (error) {
       this.context.player.cultivationExp = previousExp;
       this.context.player.lastCultivateTime = lastTime;

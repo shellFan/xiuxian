@@ -1,0 +1,67 @@
+{
+ "at": "2026-11-20T17:52:52.554Z",
+ "pass": 3,
+ "total": 8,
+ "results": {
+  "C1-boot-create": {
+   "pass": true
+  },
+  "C2-fresh-no-popup": {
+   "pass": true,
+   "fresh": {
+    "welcome": false,
+    "doubleBtn": false
+   }
+  },
+  "C3-welcome-popup": {
+   "pass": false,
+   "st": {
+    "doubleBtn": null,
+    "continueBtn": null,
+    "adCount": null,
+    "adCancel": null,
+    "welcomeTitle": null,
+    "salary": 33,
+    "cult": 17,
+    "spiritStones": 0
+   }
+  },
+  "C4-ad-popup": {
+   "pass": false,
+   "adSt": {
+    "doubleBtn": null,
+    "continueBtn": null,
+    "adCount": null,
+    "adCancel": null,
+    "welcomeTitle": null,
+    "salary": 33,
+    "cult": 17,
+    "spiritStones": 0
+   }
+  },
+  "C5-double-grant-nonzero": {
+   "pass": false,
+   "grant": {
+    "salary": 0,
+    "cul": 0,
+    "stones": 0
+   }
+  },
+  "C6-cancel-no-grant": {
+   "pass": false,
+   "cancelled": false,
+   "grantedOnCancel": 0
+  },
+  "C7-normal-claim-after-cancel": {
+   "pass": false,
+   "normalDelta": {
+    "salary": 0,
+    "cul": 0,
+    "stones": 0
+   }
+  },
+  "C8-bridge-kept": {
+   "pass": true
+  }
+ }
+}
