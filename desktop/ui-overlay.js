@@ -17,15 +17,15 @@
 
   /* 底部导航（§52）：五项；修炼并入首页一键栏，功法/法宝在「更多」（§54） */
   var NAV_TABS = [
-    /* V9.0：五页架构 —— 洞府(角色成长) / 战斗(独立页) / 养成 / 挑战 / 任务 */
-    { id: 'CAVE',     label: '洞府', emoji: '🏠' },
-    { id: 'BATTLE',   label: '战斗', emoji: '⚔️' },
-    { id: 'GROWTH',   label: '养成', emoji: '🧑‍🤝‍🧑' },
-    { id: 'PROJECT',  label: '挑战', emoji: '🏯' },
-    { id: 'TASKS',    label: '任务', emoji: '📜' },
-    /* V11（§54 回归修复）：五页架构重构后 MORE 入口丢失——成就/设置/图鉴/排行榜/
-       法宝/结算等 renderMore 页面全部不可达（case 'MORE' 成死代码）。恢复第六导航项。 */
-    { id: 'MORE',     label: '更多', emoji: '📋' },
+    /* V46 定稿（§五）：固定五个 Tab —— 洞府 / 修仙 / 战斗 / 任务 / 职场。
+       GROWTH(养成：员工/招募/羁绊) 并入职场页；PROJECT(挑战：卡牌 Boss) 并入战斗页；
+       MORE 的成就/排行榜/好友/图鉴/宗门/设置等以「更多功能」网格并入职场页，
+       不再占用第六个导航位。旧 case 全部保留兼容存档与站内跳转。 */
+    { id: 'CAVE',        label: '洞府', emoji: '🏠' },
+    { id: 'CULTIVATION', label: '修仙', emoji: '🧘' },
+    { id: 'BATTLE',      label: '战斗', emoji: '⚔️' },
+    { id: 'TASKS',       label: '任务', emoji: '📜' },
+    { id: 'WORK',        label: '职场', emoji: '💼' },
   ];
 
   var PLAYER_NAME = '范大牛';
@@ -2876,7 +2876,13 @@
         realmCard += '</div>';
       }
     } catch (eRealm) { /* 境界系统未就绪时不阻塞修仙页 */ }
-    return head + realmCard + (V2 ? V2.renderTechniques() + V2.renderEquipment() : emptyState('📖', '功法数据未就绪', '稍后再来看看'));
+    /* V46 定稿：修仙页 = 境界 + 炼丹 + 装备 + 天赋（炼丹/天赋/商店走二级入口） */
+    var chipRow = '<div class="ux-card"><div class="ux-more-grid">' +
+      '<button class="ux-card ux-more-item" data-action="goto" data-page="craft"><span class="mc">🧪</span><span class="mi">炼丹</span><span class="ms">丹药与功法炼制</span></button>' +
+      '<button class="ux-card ux-more-item" data-action="goto" data-page="talents"><span class="mc">✨</span><span class="mi">天赋</span><span class="ms">五路线成长树</span></button>' +
+      '<button class="ux-card ux-more-item" data-action="goto" data-page="shop"><span class="mc">🛒</span><span class="mi">装备商店</span><span class="ms">灵石兑换强化</span></button>' +
+    '</div></div>';
+    return head + realmCard + chipRow + (V2 ? V2.renderTechniques() + V2.renderEquipment() : emptyState('📖', '功法数据未就绪', '稍后再来看看'));
   }
 
 
@@ -3302,7 +3308,7 @@
 
   var PAGE_TITLES = {
     HOME: '', TASKS: '任务', PROJECT: '项目攻坚', CULTIVATION: '修仙', PROMOTION: '晋升渡劫', MORE: '更多',
-    MESSENGER: '飞剑传书',
+    MESSENGER: '飞剑传书', WORK: '职场',
     SECT: '宗门页', LEADERBOARD: '排行榜', FRIENDS: '好友', ACHIEVEMENTS: '成就', SETTINGS: '设置',
     TECHNIQUES: '功法', EQUIPMENT: '法宝', NPC: '人际关系', SETTLEMENT: '下班结算', DEV: 'DEV 面板',
     PROFESSION: '职业修行', CODEX: '修仙图鉴', CAREER: '牛马生涯',
@@ -4151,9 +4157,40 @@ function renderCave() {
   '</section>';
 
   /* V47 国风宣纸极简首页：无战斗卡、无任务堆砌、无合成盘 */
+  /* V10.1 修复：加班询问（OFFERED）在 V47 新首页曾无任何应答入口
+     （旧入口 workSceneHtml 只挂在已不可达的 legacy renderHome 上）。
+     现以轻量横幅回到洞府首页，复用既有 accept/decline 命令。 */
+  var overtimeOffer = null;
+  try {
+    var otOffer = f && typeof f.queryOvertime === 'function' ? f.queryOvertime() : null;
+    if (otOffer && otOffer.status === 'OFFERED') {
+      overtimeOffer = '<section class="ux-card ux-overtime-offer" role="alert">' +
+        '<div class="ux-task-name">📣 ' + escHtml(otOffer.source === 'FORCED' ? '强制加班通知' : '加班询问') + '（17:55）</div>' +
+        '<div class="ux-recipe-desc">' + escHtml(otOffer.free ? '免费加班：不扣款，获得工资与绩效加成。' : '加班将消耗体力，请谨慎选择。') + '</div>' +
+        '<div class="ux-dialog-actions">' +
+          '<button class="ux-btn ux-btn--blue ux-btn--sm" data-action="acceptFreeOvertime">接受加班</button>' +
+          '<button class="ux-btn ux-btn--gray ux-btn--sm" data-action="declineOvertime">婉拒，准时下班</button>' +
+        '</div>' +
+      '</section>';
+    }
+  } catch (eOt) { /* 加班查询失败不阻塞首页 */ }
+  /* V10.1 修复：18:00 下班结算入口在 V47 新首页曾不可达（doSettle 只在 legacy workSceneHtml） */
+  var settleCta = null;
+  try {
+    var canSettle = f && typeof f.queryCanSettleDay === 'function' ? f.queryCanSettleDay() : false;
+    if (canSettle) {
+      settleCta = '<section class="ux-card ux-overtime-offer" role="status">' +
+        '<div class="ux-task-name">🌇 已到下班时间</div>' +
+        '<div class="ux-recipe-desc">今日工时已结算，查看下班结算领取今日收益。</div>' +
+        '<div class="ux-dialog-actions"><button class="ux-btn ux-btn--gold ux-btn--sm" data-action="doSettle">查看今日结算</button></div>' +
+      '</section>';
+    }
+  } catch (eSettle) { /* 结算查询失败不阻塞首页 */ }
   return '<div class="ux-home ux47-home">' +
     backfillBanner +
     topbar +
+    (overtimeOffer || '') +
+    (settleCta || '') +
     '<div class="ux47-layout">' +
       leftCharCard +
       '<div class="ux47-main-col">' +
@@ -4193,7 +4230,20 @@ function renderBattlePage() {
   try { v64EquipPanel = window.__V63__ ? window.__V63__.equipPanelHtml() : ''; } catch (e) { v64EquipPanel = ''; }
   var v64GoalsPanel = '';
   try { v64GoalsPanel = window.__V63__ ? window.__V63__.goalsPanelHtml() : ''; } catch (e) { v64GoalsPanel = ''; }
-  return '<div class="ux-battle-page">' + battleGoalCard + v63Battle + v63HireMenu + v64EquipPanel + v64GoalsPanel + '</div>';
+  /* V46 迁移表：卡牌 Boss 从挑战页并入战斗页（进行中的卡牌战斗 + 入口卡）。 */
+  var cardBoss = '';
+  try { cardBoss = battleHtml(); } catch (e) { cardBoss = ''; }
+  var run = null;
+  try { run = facade() && typeof facade().queryBattle === 'function' ? facade().queryBattle() : null; } catch (e) { run = null; }
+  if (!cardBoss) {
+    cardBoss = '<div class="ux-card ux-project-intro">' +
+      '<div class="ux-task-name">⚔️ 卡牌 Boss · 项目攻坚</div>' +
+      '<div class="ux-recipe-desc">回合制卡牌战斗：每回合 3 点能量，从 5 张手牌中出牌进攻或防御，看清敌人意图再结束回合。五波推进：普通 → 精英 → Boss。</div>' +
+      '<div class="ux-recipe-desc">Boss 胜利自动完成当前待办，掉落材料与法宝；胜利后可选择一张新卡加入卡组。</div>' +
+      '<div class="ux-dialog-actions"><button class="ux-btn ux-btn--gold ux-btn--md" data-action="projectEntry">选择 Build 进入项目</button></div>' +
+    '</div>';
+  }
+  return '<div class="ux-battle-page">' + battleGoalCard + v63Battle + cardBoss + v63HireMenu + v64EquipPanel + v64GoalsPanel + '</div>';
 }
 
 /* 养成页 —— 员工/招募/装备/羁绊/合成盘 */
@@ -4246,6 +4296,29 @@ function renderGrowthPage() {
   '</div>';
 }
 
+/* V46 定稿（§五）：职场页 —— 晋升/KPI + 员工/招募/羁绊 + 更多功能网格。
+   由 renderPromotion（含 KPI 行）+ renderGrowthPage（员工/招募/装备/羁绊）组合，
+   原 MORE 页的功能以「更多功能」网格保留入口（不占第六个导航位）。 */
+function renderWorkPage() {
+  var promo = '';
+  try { promo = renderPromotion(); } catch (e) { promo = ''; }
+  var growth = '';
+  try { growth = renderGrowthPage(); } catch (e) { growth = ''; }
+  var grid = '<div class="ux-home ux-grow-page"><div class="ux-home-main">' +
+    '<section class="ux-grow-card"><div class="ux-grow-title">🧭 更多功能</div><div class="ux-more-grid">' +
+      moreItem('npc', '🧑‍🤝‍🧑', '人际', '六位核心NPC关系') +
+      moreItem('sect', '⚔️', '宗门', '选择你的流派') +
+      moreItem('leaderboard', '🏆', '排行榜', '修为职级大比拼') +
+      moreItem('friends', '👥', '好友', '拜访好友赠灵石') +
+      moreItem('achievements', '📜', '成就', '职场修仙履历') +
+      moreItem('codex', '📚', '图鉴', '怪物·Boss·装备·事件') +
+      moreItem('settlement', '🌇', '结算', '今日下班结算') +
+      moreItem('settings', '⚙️', '设置', '音效与存档') +
+    '</div></section>' +
+  '</div></div>';
+  return '<div class="ux-work-page">' + promo + growth + grid + '</div>';
+}
+
   /* V9.0 标记 */
   function renderCurrent() {
     var fCharacter = facade();
@@ -4265,6 +4338,7 @@ function renderGrowthPage() {
       case 'HOME': return renderCave(); /* V9.0 */
       case 'CAVE': return renderCave();
       case 'BATTLE': return renderBattlePage();
+      case 'WORK': return renderWorkPage(); /* V46 定稿：职场页 */
       case 'GROWTH': return renderGrowthPage();
       case 'TASKS': return renderTasks();
       case 'PROJECT': return renderProject();

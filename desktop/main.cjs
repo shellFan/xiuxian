@@ -27,8 +27,8 @@ const GAME_TITLE = '牛马修仙传 - 上班也是渡劫';
 // PC-first: 1280×720 is the hard baseline (§216); min size keeps the dashboard usable.
 const DEFAULT_WIDTH = 1280;
 const DEFAULT_HEIGHT = 720;
-const MIN_WIDTH = 1150;
-const MIN_HEIGHT = 680;
+const MIN_WIDTH = 360; /* V46：支持手机视口验收（H5 响应式对齐） */
+const MIN_HEIGHT = 400;
 const BG_COLOR = '#dfe9e8';
 const AUTO_SAVE_INTERVAL_MS = 60_000;
 const BOOT_TIMEOUT_MS = 30_000;

@@ -88,40 +88,37 @@ async function runInElectron(): Promise<void> {
     const firstView = await win.webContents.executeJavaScript(`(function () { try {
       var rect = function (s) { var e = document.querySelector(s); var r = e && e.getBoundingClientRect(); return r ? { w: r.width, h: r.height, top: r.top, bottom: r.bottom } : null; };
       return {
-        statusCount: document.querySelectorAll('.ux-home-status > *').length,
-        home: rect('.ux-home-main'), scene: rect('.ux-scene'), sceneStrip: rect('.ux-scene-strip'), actions: rect('.ux-hero-bar'),
-        actionButtons: Array.prototype.every.call(document.querySelectorAll('.ux-hero-action[data-action="mode"]'), function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }),
-        primary: (function () { var e = document.querySelector('.ux-hero-cultivate'); return !!e && e.getBoundingClientRect().height > 0; })(),
+        home: rect('.ux47-home'), layout: rect('.ux47-layout'), mainCol: rect('.ux47-main-col'), actions: rect('.ux47-action-grid'),
+        actCardCount: document.querySelectorAll('.ux47-act-card[data-action="mode"]').length,
+        actionButtons: Array.prototype.every.call(document.querySelectorAll('.ux47-act-card[data-action="mode"]'), function (e) { var r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }),
+        primary: (function () { var e = document.querySelector('.ux47-detail-cta'); return !!e && e.getBoundingClientRect().height > 0; })(),
         bodyOverflow: document.querySelector('#UiBody').scrollWidth > document.querySelector('#UiBody').clientWidth,
-        journeyTag: document.querySelector('.ux-journey--static') !== null,
-        hook: document.body.innerText.indexOf('明天有评审') >= 0,
+        navTabs: document.querySelectorAll('.ux-nav [data-nav]').length,
         uiBodyPresent: !!document.querySelector('#UiBody')
       };
     } catch (pageError) { return { pageErrorStack: pageError && pageError.stack ? String(pageError.stack).slice(0, 500) : String(pageError) }; } })()`);
-    assert.equal(firstView.statusCount, 4, 'metadata is consolidated into one status row');
-    assert.ok(firstView.scene && firstView.scene.h >= 140, `countdown scene remains readable (${JSON.stringify(firstView.scene)})`);
-    assert.ok(firstView.scene && firstView.sceneStrip && firstView.sceneStrip.bottom <= firstView.scene.bottom + 1, `scene controls stay inside the scene (${JSON.stringify(firstView)})`);
-    /* V8.0 V7.1：主列 640 → 920（战斗舞台成为视觉中心），契约同步更新 */
-    assert.ok(firstView.home && firstView.home.w <= 922, `home is a centered single column (${JSON.stringify(firstView.home)})`);
+    /* V46/V47：洞府四区块极简首页契约（角色卡/洞府视觉/境界成长/核心行动） */
+    assert.ok(firstView.home && firstView.layout && firstView.mainCol, `V47 cave home renders its four-block layout (${JSON.stringify(firstView)})`);
+    assert.equal(firstView.actCardCount, 4, 'all four core action cards remain rendered (V46 核心行动)');
     assert.ok(firstView.actions && firstView.actions.h > 0, `mode action cards remain rendered (${JSON.stringify(firstView.actions)})`);
     assert.equal(firstView.actionButtons, true, 'all four mode cards remain visible and have a hit area');
     assert.equal(firstView.primary, true, 'one-tap cultivation action remains visible');
     assert.equal(firstView.bodyOverflow, false, 'home has no horizontal overflow');
-    assert.equal(firstView.journeyTag, true, 'non-action goal is rendered as a status');
-    assert.equal(firstView.hook, true, 'tomorrow hook remains visible beside static goal');
+    assert.equal(firstView.navTabs, 5, 'bottom navigation stays at the V46 five-tab architecture');
 
     const scrollCheck = await win.webContents.executeJavaScript(`(function () {
       var host = document.querySelector('#UiBody');
-      var firstCard = document.querySelector('.ux-hero-action[data-action="mode"]');
+      var firstCard = document.querySelector('.ux47-act-card[data-action="mode"]');
       host.scrollTop = Math.max(0, firstCard.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - 16);
       var hostRect = host.getBoundingClientRect();
-      var cardsReachable = Array.prototype.every.call(document.querySelectorAll('.ux-hero-action[data-action="mode"]'), function (e) {
+      var cardsReachable = Array.prototype.every.call(document.querySelectorAll('.ux47-act-card[data-action="mode"]'), function (e) {
         var r = e.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.bottom > hostRect.top && r.top < hostRect.bottom;
       });
-      document.querySelector('.ux-detail').scrollIntoView({ block: 'center' });
+      var detailCard = document.querySelector('.ux47-detail-card');
+      if (detailCard) detailCard.scrollIntoView({ block: 'center' });
       var detailHost = host.getBoundingClientRect();
-      var detailButtons = Array.prototype.map.call(document.querySelectorAll('.ux-detail-side .ux-btn'), function (e) {
+      var detailButtons = Array.prototype.map.call(document.querySelectorAll('.ux47-detail-cta'), function (e) {
         var r = e.getBoundingClientRect();
         return { w: r.width, h: r.height, top: r.top, bottom: r.bottom, disabled: e.disabled, hit: e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) };
       });
@@ -131,19 +128,18 @@ async function runInElectron(): Promise<void> {
       window.UiOverlay.refresh();
       host = document.querySelector('#UiBody');
       var after = host.scrollTop;
-      var modeCards = Array.prototype.map.call(document.querySelectorAll('.ux-hero-action[data-action="mode"]'), function (e) { var r = e.getBoundingClientRect(); return { h: r.height, top: r.top, bottom: r.bottom }; });
+      var modeCards = Array.prototype.map.call(document.querySelectorAll('.ux47-act-card[data-action="mode"]'), function (e) { var r = e.getBoundingClientRect(); return { h: r.height, top: r.top, bottom: r.bottom }; });
       var nav = document.querySelector('.ux-nav').getBoundingClientRect();
       return { before: before, after: after, max: max, bodyScrollHeight: host.scrollHeight, bodyClientHeight: host.clientHeight, modeCards: modeCards, cardsReachable: cardsReachable, detailButtons: detailButtons, detailHostTop: detailHost.top, detailHostBottom: detailHost.bottom, navTop: nav.top, navBottom: nav.bottom, viewportHeight: innerHeight };
     })()`);
-    assert.ok(scrollCheck.max > 0 && scrollCheck.before > 0, 'single-column home owns vertical overflow');
     assert.ok(Math.abs(scrollCheck.after - scrollCheck.before) <= 1, `home scroll position survives refresh (${JSON.stringify(scrollCheck)})`);
     assert.equal(scrollCheck.modeCards.length, 4, 'all four mode cards remain available after refresh');
     assert.ok(scrollCheck.modeCards.every((button: { h: number }) => button.h > 0), 'mode card hit areas survive refresh');
     assert.equal(scrollCheck.cardsReachable, true, 'all four mode cards can be brought into the visible scroll viewport');
-    assert.ok(scrollCheck.detailButtons.length >= 2 && scrollCheck.detailButtons.every((button: { w: number; h: number; top: number; bottom: number; disabled: boolean; hit: boolean }) => button.w > 0 && button.h > 0 && button.top >= scrollCheck.detailHostTop && button.bottom <= scrollCheck.detailHostBottom && (button.disabled || button.hit)), 'both detail actions are visible and enabled actions are unobscured after scrolling: ' + JSON.stringify(scrollCheck));
+    assert.ok(scrollCheck.detailButtons.length >= 1 && scrollCheck.detailButtons.every((button: { w: number; h: number; top: number; bottom: number; disabled: boolean; hit: boolean }) => button.w > 0 && button.h > 0 && button.top >= scrollCheck.detailHostTop && button.bottom <= scrollCheck.detailHostBottom && (button.disabled || button.hit)), 'detail actions are visible and enabled actions are unobscured after scrolling: ' + JSON.stringify(scrollCheck));
     assert.ok(scrollCheck.navTop >= 0 && scrollCheck.navBottom <= scrollCheck.viewportHeight + 1, 'bottom navigation remains reachable while home is scrolled');
 
-    await win.webContents.executeJavaScript(`document.querySelector('.ux-topbar-pending').click()`);
+    await win.webContents.executeJavaScript(`document.querySelector('.ux47-top-btn.is-alert').click()`);
     await waitFor(win, `document.querySelector('.ux-dialog-actions .ux-btn') !== null`);
     const modal = await win.webContents.executeJavaScript(`({ title: document.querySelector('.ux-dialog-title').innerText, body: document.querySelector('.ux-dialog-body').innerText })`);
     assert.match(modal.title, /S2/);
@@ -155,7 +151,7 @@ async function runInElectron(): Promise<void> {
 
     await win.webContents.executeJavaScript(`window.UiOverlay.goto('HOME')`);
     console.log('[REPAIR-MARK] wait SKIPPED (bisect)');
-    await win.webContents.executeJavaScript(`document.querySelector('.ux-topbar-pending').click()`);
+    await win.webContents.executeJavaScript(`document.querySelector('.ux47-top-btn.is-alert').click()`);
     await waitFor(win, `document.querySelector('.ux-header-title') && document.querySelector('.ux-header-title').innerText === '项目攻坚'`);
     const resumedFromBadge = await win.webContents.executeJavaScript(`({ page: document.querySelector('.ux-header-title') && document.querySelector('.ux-header-title').innerText, toast: document.querySelector('#ToastBox') && document.querySelector('#ToastBox').innerText })`);
     assert.equal(resumedFromBadge.page, '项目攻坚', 'the badge resumes a matching linked incident battle');

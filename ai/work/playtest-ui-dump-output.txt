@@ -1,0 +1,92 @@
+=== VISIBLE TEXT ===
+‹
+项目攻坚
+⚔️ 项目攻坚
+以 Build 迎战五波推进：普通 → 精英 → Boss。Boss 胜利自动完成当前待办，掉落材料与法宝。
+夜班（22:00 后）掉落加成，代价是第二天更难起床。
+选择 Build 进入项目
+🏠
+首页
+📜
+任务
+⚔️
+项目
+🧘
+修仙
+🏯
+晋升
+▦
+更多
+工作即修行
+加班是磨砺
+
+=== CLICKABLE ELEMENTS ===
+[
+ {
+  "tag": "BUTTON",
+  "text": "‹",
+  "action": "back",
+  "nav": "",
+  "cls": "ux-back"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "选择 Build 进入项目",
+  "action": "projectEntry",
+  "nav": "",
+  "cls": "ux-btn ux-btn--gold ux-btn--md"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "🏠首页",
+  "action": "",
+  "nav": "HOME",
+  "cls": "ux-nav-item"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "📜任务",
+  "action": "",
+  "nav": "TASKS",
+  "cls": "ux-nav-item"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "⚔️项目",
+  "action": "",
+  "nav": "PROJECT",
+  "cls": "ux-nav-item ux-nav-item--active"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "🧘修仙",
+  "action": "",
+  "nav": "CULTIVATION",
+  "cls": "ux-nav-item"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "🏯晋升",
+  "action": "",
+  "nav": "PROMOTION",
+  "cls": "ux-nav-item"
+ },
+ {
+  "tag": "BUTTON",
+  "text": "▦更多",
+  "action": "",
+  "nav": "MORE",
+  "cls": "ux-nav-item"
+ }
+]
+
+=== COCOS CANVAS ===
+{"w":383,"h":681,"style":"opacity: 0; pointer-events: none;"}
+
+=== TOAST/POPUP ===
+
+
+=== MESSAGE FEED ===
+NO FEED
+
+=== DONE ===

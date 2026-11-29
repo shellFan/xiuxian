@@ -1,0 +1,525 @@
+=== Connected to game ===
+
+--- 1. GAME SNAPSHOT ---
+{
+  "clock": {
+    "hour": 20,
+    "minute": 55,
+    "weekday": 5,
+    "isWeekend": false
+  },
+  "mode": "SOCIAL",
+  "salaryBalance": 0,
+  "todayEarned": 0,
+  "incomeRate": {
+    "perSecond": 0.001388888888888889,
+    "perMinute": 0.08333333333333333,
+    "perHour": 5
+  },
+  "todo": {
+    "pendingCount": 8,
+    "items": [
+      {
+        "id": "task_paid_fish",
+        "title": "带薪摸鱼",
+        "source": "任务"
+      },
+      {
+        "id": "task_fix_bug",
+        "title": "修复线上登录异常",
+        "source": "任务"
+      },
+      {
+        "id": "task_daily_report",
+        "title": "写日报",
+        "source": "任务"
+      },
+      {
+        "id": "inc_mvau3myf_2vn",
+        "title": "处理S1事故",
+        "source": "事故",
+        "priority": "S1"
+      },
+      {
+        "id": "msg_ms_test_002_root_1792152814087_0",
+        "title": "回复飞剑传书",
+        "source": "传书",
+        "priority": "待回复"
+      },
+      {
+        "id": "msg_ms_prod_010_root_1792152830056_0",
+        "title": "回复飞剑传书",
+        "source": "传书",
+        "priority": "待回复"
+      },
+      {
+        "id": "msg_ms_boss_010_root_1792153277094_0",
+        "title": "回复飞剑传书",
+        "source": "传书",
+        "priority": "待回复"
+      },
+      {
+        "id": "msg_ms_ops_001_root_1792153293055_0",
+        "title": "回复飞剑传书",
+        "source": "传书",
+        "priority": "待回复"
+      }
+    ]
+  },
+  "messages": {
+    "unreadCount": 4,
+    "pendingReplyCount": 4,
+    "latest": "生产挂了。"
+  },
+  "activity": [
+    {
+      "time": 1792147441031,
+      "text": "inc_mvau3myf_2vn",
+      "kind": "EVENT"
+    },
+    {
+      "time": 1792153484651,
+      "text": "⚔ 项目交付：12 击杀 · 掉落 堆外内存护符、死锁双戒",
+      "kind": "INCIDENT"
+    }
+  ],
+  "life": [],
+  "task": [
+    {
+      "id": "task_paid_fish",
+      "title": "带薪摸鱼",
+      "source": "任务"
+    },
+    {
+      "id": "task_fix_bug",
+      "title": "修复线上登录异常",
+      "source": "任务"
+    },
+    {
+      "id": "task_daily_report",
+      "title": "写日报",
+      "source": "任务"
+    }
+  ],
+  "project": null,
+  "goal": {
+    "title": "战斗胜利：战利品待领取",
+    "detail": "第 5/5 波 · 掉落按 100% 结算，还有决策等你拍板"
+  }
+}
+
+--- 2. CHARACTER PROFILE ---
+{
+  "setupStatus": "COMPLETE",
+  "name": "摸鱼道人",
+  "avatarId": "avatar-3",
+  "industry": "INTERNET",
+  "direction": "TECH_RND",
+  "professionId": "JAVA_BACKEND",
+  "background": "CULTIVATION_GRAD",
+  "destinyId": "SOCIAL_FATE",
+  "innate": {
+    "insight": 19,
+    "constitution": 10,
+    "perception": 11,
+    "fortune": 8,
+    "willpower": 7
+  },
+  "earned": {
+    "insight": 1,
+    "constitution": 0,
+    "perception": 0,
+    "fortune": 0,
+    "willpower": 0
+  },
+  "effective": {
+    "insight": 20,
+    "constitution": 10,
+    "perception": 11,
+    "fortune": 8,
+    "willpower": 7
+  },
+  "unspentPotential": 0
+}
+
+--- 3. CAREER ---
+{
+  "level": 1,
+  "name": "实习牛马",
+  "realm": "炼气一层",
+  "requiredExp": 0,
+  "salaryMultiplier": 1,
+  "cultivationMultiplier": 1
+}
+
+--- 4. PROFESSION ---
+{
+  "id": "JAVA_BACKEND",
+  "level": {
+    "level": 1,
+    "exp": 75,
+    "toNext": 45
+  },
+  "selected": true
+}
+
+--- 5. GAME DAY ---
+{
+  "dayIndex": 4,
+  "weekday": 5,
+  "startedAt": 1792112400000,
+  "settled": false,
+  "durations": {
+    "work": 0,
+    "fishing": 0,
+    "cultivating": 0,
+    "social": 0,
+    "meeting": 0,
+    "lunch": 0,
+    "overtime": 128,
+    "incident": 5400
+  },
+  "income": {
+    "salary": 0,
+    "cultivation": 0,
+    "performance": 0
+  },
+  "eventsHandled": 0,
+  "materialsGained": 16,
+  "situationIds": [
+    "sit_overtime_all",
+    "boss_strategy",
+    "proj_legacy_debt",
+    "self_want_quit"
+  ],
+  "overtimeSource": null,
+  "overtimeStatus": "NONE",
+  "overtimeFree": false,
+  "settlementInputs": {
+    "paidFishingSalary": 0
+  },
+  "eventHistory": [
+    {
+      "id": "inc_mvau3myf_2vn_1792147441031",
+      "kind": "EVENT",
+      "occurredAt": 1792147441031,
+      "eventId": "inc_mvau3myf_2vn"
+    }
+  ]
+}
+
+--- 6. WORK TODAY ---
+{
+  "countdownMs": 0,
+  "standardWorkSeconds": 28800,
+  "overtimeSeconds": 10520,
+  "freeOvertimeSeconds": 0,
+  "paidFishingSalary": 0,
+  "allocatedSeconds": 42920,
+  "durations": {
+    "work": 0,
+    "fishing": 0,
+    "cultivating": 0,
+    "social": 0,
+    "meeting": 0,
+    "lunch": 0,
+    "overtime": 128,
+    "incident": 5400
+  },
+  "timeline": [
+    {
+      "id": "inc_mvau3myf_2vn_1792147441031",
+      "kind": "EVENT",
+      "occurredAt": 1792147441031,
+      "eventId": "inc_mvau3myf_2vn"
+    }
+  ]
+}
+
+--- 7. GOALS ---
+{
+  "now": {
+    "layer": "NOW",
+    "priority": 9.5,
+    "icon": "🎁",
+    "text": "战斗胜利：战利品待领取",
+    "sub": "第 5/5 波 · 掉落按 100% 结算，还有决策等你拍板",
+    "action": "goto",
+    "page": "PROJECT",
+    "btn": "领取结算"
+  },
+  "all": [
+    {
+      "layer": "NOW",
+      "priority": 9.5,
+      "icon": "🎁",
+      "text": "战斗胜利：战利品待领取",
+      "sub": "第 5/5 波 · 掉落按 100% 结算，还有决策等你拍板",
+      "action": "goto",
+      "page": "PROJECT",
+      "btn": "领取结算"
+    },
+    {
+      "layer": "TODAY",
+      "priority": 5,
+      "icon": "⏰",
+      "text": "今天大概率走不了：预计02:45下班",
+      "sub": "剩余工时 0h0m · 剩余计划 5h50m",
+      "action": "none",
+      "btn": "考虑砍需求"
+    },
+    {
+      "layer": "CAREER",
+      "priority": 3,
+      "icon": "🏯",
+      "text": "晋升条件已达成！",
+      "sub": "渡劫答辩三题，60 分通过",
+      "action": "goto",
+      "page": "PROMOTION",
+      "btn": "参加答辩"
+    },
+    {
+      "layer": "PROFESSION",
+      "priority": 2,
+      "icon": "🗡️",
+      "text": "Java后端 代码剑修 Lv1",
+      "sub": "经验 75/120 · 完成Java后端任务可升级",
+      "action": "goto",
+      "page": "TASKS",
+      "btn": "做职业任务"
+    },
+    {
+      "layer": "LONG_TERM",
+      "priority": 1,
+      "icon": "🌤️",
+      "text": "长期目标：骨干牛马",
+      "sub": "当前职级进度 1 / 10",
+      "action": "none",
+      "btn": "脚踏实地"
+    }
+  ]
+}
+
+--- 8. CONVERSATIONS ---
+[
+  {
+    "id": "conv_incident",
+    "type": "INCIDENT",
+    "title": "事故群·线上救火队",
+    "avatar": "group",
+    "unreadCount": 1,
+    "lastMessageAt": 1792147631070,
+    "lastPreview": "生产挂了。",
+    "priority": "CRITICAL",
+    "pinned": true
+  },
+  {
+    "id": "conv_ops",
+    "type": "PRIVATE",
+    "title": "运维老哥",
+    "avatar": "face-ceshi",
+    "unreadCount": 1,
+    "lastMessageAt": 1792153293055,
+    "lastPreview": "你刚才是不是动配置了？",
+    "priority": "HIGH",
+    "pinned": false
+  },
+  {
+    "id": "conv_boss",
+    "type": "BOSS",
+    "title": "老板",
+    "avatar": "face-zhangsan",
+    "unreadCount": 2,
+    "lastMessageAt": 1792153277094,
+    "lastPreview": "刚接到投诉，说我们接口很慢。你去看看，优先级很高。",
+    "priority": "HIGH",
+    "pinned": false
+  },
+  {
+    "id": "conv_product",
+    "type": "PRIVATE",
+    "title": "产品经理",
+    "avatar": "face-tutou",
+    "unreadCount": 4,
+    "lastMessageAt": 1792152830056,
+    "lastPreview": "这个需求没有改，一直都是这样的。",
+    "priority": "HIGH",
+    "pinned": false
+  },
+  {
+    "id": "conv_tester",
+    "type": "PRIVATE",
+    "title": "测试小哥",
+    "avatar": "face-ceshi",
+    "unreadCount": 1,
+    "lastMessageAt": 1792152814087,
+    "lastPreview": "@范大牛 这个 P0 是你改出来的吗？",
+    "priority": "NORMAL",
+    "pinned": false
+  },
+  {
+    "id": "conv_junior",
+    "type": "PRIVATE",
+    "title": "小师妹",
+    "avatar": "face-xiaoshimei",
+    "unreadCount": 1,
+    "lastMessageAt": 1792148365466,
+    "lastPreview": "早啊范大牛，今天产品经理脸色不太对。",
+    "priority": "LOW",
+    "pinned": false
+  },
+  {
+    "id": "conv_hr",
+    "type": "PRIVATE",
+    "title": "HR仙子",
+    "avatar": "face-xiaoshimei",
+    "unreadCount": 0,
+    "lastMessageAt": 1791815708701,
+    "lastPreview": "员工满意度问卷发你了，匿名。\n【我】已填，谢谢。",
+    "priority": "NORMAL",
+    "pinned": false
+  },
+  {
+    "id": "conv_system",
+    "type": "SYSTEM",
+    "title": "灵网系统通知",
+    "avatar": "system",
+    "unreadCount": 0,
+    "lastMessageAt": 1791814249745,
+    "lastPreview": "你写的单测全是assertTrue(true)，糊弄谁呢？",
+    "priority": "LOW",
+    "pinned": false
+  },
+  {
+    "id": "conv_client",
+    "type": "CLIENT",
+    "title": "客户方丈",
+    "avatar": "face-tutou",
+    "unreadCount": 0,
+    "lastMessageAt": 1791814074039,
+    "lastPreview": "跟你们老板说，这期做完，下一期还有个大项目。\n【我】已转达老板。（饼来自上游）",
+    "priority": "HIGH",
+    "pinned": false
+  },
+  {
+    "id": "conv_veteran",
+    "type": "PRIVATE",
+    "title": "老油条",
+    "avatar": "face-zhangsan",
+    "unreadCount": 0,
+    "lastMessageAt": 1791813339240,
+    "lastPreview": "第一天居然准时下班了？要么你是神仙，要么……明天再说。",
+    "priority": "NORMAL",
+    "pinned": false
+  },
+  {
+    "id": "conv_project",
+    "type": "PROJECT",
+    "title": "项目群·灵网开发一组",
+    "avatar": "group",
+    "unreadCount": 0,
+    "lastMessageAt": 0,
+    "lastPreview": "",
+    "priority": "HIGH",
+    "pinned": false
+  },
+  {
+    "id": "conv_company",
+    "type": "GROUP",
+    "title": "公司大群·牛马修仙界",
+    "avatar": "group",
+    "unreadCount": 0,
+    "lastMessageAt": 0,
+    "lastPreview": "",
+    "priority": "NORMAL",
+    "pinned": false
+  }
+]
+
+--- 9. DAILY PLAN ---
+{
+  "plan": [
+    {
+      "title": "线上事故复盘报告",
+      "minutes": 60,
+      "source": "领导",
+      "taskId": "jt_10",
+      "done": false
+    },
+    {
+      "title": "核心接口压测调优",
+      "minutes": 110,
+      "source": "自己计划",
+      "taskId": "jt_03",
+      "done": false
+    },
+    {
+      "title": "修复线上OOM告警",
+      "minutes": 100,
+      "source": "自己计划",
+      "taskId": "jt_01",
+      "done": false
+    },
+    {
+      "title": "缓存预热方案落地",
+      "minutes": 80,
+      "source": "自己计划",
+      "taskId": "jt_04",
+      "done": false
+    }
+  ],
+  "plannedMinutes": 350,
+  "unplannedMinutes": 0,
+  "meetingMinutes": 0,
+  "incidentMinutes": 40,
+  "helpingMinutes": 0,
+  "blameMinutes": 0,
+  "fishingMinutes": 0,
+  "cultivationMinutes": 0,
+  "contextSwitchCount": 0,
+  "contextSwitchMinutes": 0,
+  "overtimeMinutes": 2
+}
+
+--- 10. TIME UNTIL OFF WORK ---
+0
+
+--- 11. CHARACTER CREATION ---
+{
+  "status": "COMPLETE",
+  "isNewCharacterCreationRequired": false
+}
+
+--- 12. ONBOARDING ---
+{
+  "step": "COMPLETE",
+  "title": "入职剧情已完成",
+  "body": "第一张工单：排查接口异常",
+  "firstTaskTitle": "第一张工单：排查接口异常"
+}
+
+--- 13. UI OVERLAY ---
+{
+  "overlayVisible": false,
+  "allElements": [],
+  "canvasCount": 1,
+  "bodyChildren": [
+    "DIV#GameDiv",
+    "SCRIPT",
+    "SCRIPT",
+    "SCRIPT",
+    "SCRIPT",
+    "SCRIPT",
+    "SCRIPT",
+    "SCRIPT",
+    "DIV#UiOverlay"
+  ]
+}
+
+--- 14. FACADE API ---
+
+
+--- 15. SCREENSHOT ---
+Saved playtest-01-initial.png
+
+=== Done ===

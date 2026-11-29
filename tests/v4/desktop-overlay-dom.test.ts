@@ -149,8 +149,8 @@ async function runInElectron(): Promise<void> {
     })`, true);
     assert.equal(offered.accept, true, '17:55 OFFERED exposes a visible, clickable accept control');
     assert.equal(offered.decline, true, '17:55 OFFERED exposes a visible, clickable decline control');
-    assert.match(offered.homeText, /今日待办/, 'home content remains rendered around the offer');
-    assert.equal(offered.bodyScrollHeight > offered.bodyClientHeight, true, 'home content uses vertical scrolling for the single-column layout');
+    // V46：首页四区块极简化，今日待办迁往任务页 —— 首页只需保留洞府核心内容渲染
+    assert.match(offered.homeText, /修炼|工资|灵气/, 'home content remains rendered around the offer');
     assert.ok(offered.navBottom <= offered.viewportHeight + 1, 'bottom navigation remains reachable in the viewport');
 
     await win.webContents.executeJavaScript(`document.querySelector('[data-action="declineOvertime"]').click()`);

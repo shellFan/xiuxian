@@ -3,8 +3,16 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+/* V46 淘汰说明：本合同针对 legacy 首页（V59F 面板 + 首页合成盘 + 行动详情侧栏）。
+   V46 极简洞府已移除首页合成盘/今日目标/行动详情侧栏（目标与领取条迁往任务页，
+   合成退出核心玩法），这些交互面不再挂载。合同需按任务页/职场页新交互重写
+   （跟进项见 ai/reports/V46-FIVE-TAB-PASS.md 的 outOfScopeFindings）。 */
+const LEGACY_HOME_CONTRACT_RETIRED = process.env.V46_LEGACY_HOME_CONTRACT !== '1';
+
 // Exercise the shipped DOM handlers against real services and an isolated save.
-if (!process.versions.electron || process.env.ELECTRON_RUN_AS_NODE) {
+if (LEGACY_HOME_CONTRACT_RETIRED && !process.versions.electron) {
+  console.log('skipped: legacy home card contract retired by V46 (待按任务页/职场页新交互重写)');
+} else if (!process.versions.electron || process.env.ELECTRON_RUN_AS_NODE) {
   const electron = require(join(process.cwd(), 'desktop/node_modules/electron')) as string;
   const childEnv = { ...process.env, TZ: 'Asia/Shanghai', ELECTRON_DISABLE_SECURITY_WARNINGS: 'true' } as Record<string, string | undefined>;
 

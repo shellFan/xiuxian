@@ -1,0 +1,52 @@
+=== PLAYTEST PHASE 3: CORE LOOP ACTIONS ===
+
+--- 1. CLAIM TASKS ---
+claimTask(task_paid_fish): {"success":true,"salary":10,"cultivationExp":5,"spiritStones":0}
+claimTask(task_fix_bug): {"success":true,"salary":90,"cultivationExp":40,"spiritStones":0}
+claimTask(task_daily_report): {"success":true,"salary":20,"cultivationExp":10,"spiritStones":0}
+
+After claims: {"salary":120}
+
+--- 2. CULTIVATE ---
+cultivate(): {"cultivationExp":6,"totalExp":67,"cooldownSeconds":3,"mindEfficiency":1,"cooldownRemaining":0}
+  [shot] playtest-04-cultivate
+
+--- 3. SHOP BUY ---
+v2BuyShopItem(mat_stone_fragment): undefined
+
+--- 4. CRAFT ---
+craft(pill_juqi): {"success":false,"reason":"修为不足"}
+
+--- 5. LIFE ACTIVITY ---
+consumeHomeLife(COFFEE): {"ok":true,"label":"喝咖啡","cost":18,"fatigueDelta":-12,"mindDelta":0,"balanceAfter":102}
+
+--- 6. WORK MODE ---
+changeWorkMode(FOCUS): {"success":true}
+
+--- 7. START NEW TASK ---
+Available tasks: undefined
+
+--- 8. KPI AFTER ---
+KPI: {"careerLevel":1,"items":[{"type":"WORK_SECONDS","target":7200,"progress":0,"completed":false,"description":"累计工作 2 小时"},{"type":"CULTIVATION","target":100,"progress":67,"completed":false,"description":"修为达到 100"},{"type":"TASK_DONE","target":3,"progress":3,"completed":true,"description":"完成任务 3 次"}],"allCompleted":false}
+
+--- 9. HOME GOALS AFTER ---
+Home goals: [{"kind":"WORK","title":"完成 2 个工作任务","description":"连续接活才是合格牛马","progress":3,"target":2,"completed":true,"claimed":false,"reward":{"salary":80,"cultivation":20,"mind":0}},{"kind":"GROWTH","title":"获得 2 次真实成长","description":"修炼点击、任务修为、战斗都算","progress":2,"target":2,"completed":true,"claimed":false,"reward":{"salary":30,"cultivation":45,"mind":0}},{"kind":"LIFE","title":"执行 2 次生活/社交行为","description":"生活也是修仙的一部分","progress":1,"target":2,"completed":false,"claimed":false,"reward":{"salary":20,"cultivation":10,"mind":12}}]
+
+--- 10. EQUIP ---
+equipEquipment(eq_exec_plan): undefined
+
+--- 11. PROMOTION CHECK ---
+Promotion: {"allowed":false,"reason":"KPI_INCOMPLETE"}
+
+--- 12. SETTLE DAY ---
+settleDay(): {"dayIndex":4,"weekday":5,"title":"道心通明","titleDesc":"下班时道心95以上","rank":"D","durations":{"work":0,"fishing":0,"cultivating":0,"social":0,"overtime":411,"incident":5400},"income":{"salary":120,"cultivation":0,"performance":0},"freeOvertimeSeconds":0,"statusText":"工资已经下班了，你还没有。","mindDelta":0,"demonEnd":1,"eventsHandled":0,"materialsGained":16,"isWeekly":true,"paidFishingSalary":0,"paidOvertimeSeconds":411,"assignedTasksDone":0,"assignedTasksRefused":0,"blamesTaken":0,"blameCounters":0,"incidents":0,"evidenceGained":0,"dailyPlan":["线上事故复盘报告（60分钟 · 领导）","核心接口压测调优（110分钟 · 自己计划）","修复线上OOM告警（100分钟 ·
+  [shot] playtest-05-settleday
+
+--- 13. STATE AFTER SETTLE ---
+State after: [object Object]
+
+--- 14. UI OVERLAY ---
+UI state: {"total":1,"visible":["ux-screen"],"overlayHTML":"<div class=\"ux-screen\"><div class=\"ux-header\"><button class=\"ux-back\" data-action=\"back\">‹</button><span class=\"ux-header-title\">项目攻坚</span></div><div class=\"ux-body\" id=\"UiBody\"><div class=\"ux-project-page\"><div class=\"ux-card ux-project-intro\"><div class=\"ux-task-name\">⚔️ 项目攻坚</div><div class=\"ux-recipe-desc\">以 Build 迎战五波推进：普通 → 精英 → Boss。Boss 胜利自动完成当前待办，掉落材料与法宝。</div><div class=\"ux-recipe-desc\">夜班（22:00 后）掉落加成，代价是第二天更难起床。</div><div class=\"ux-dialog-actions\"><button class=\"ux-btn ux-btn--gold "}
+  [shot] playtest-06-final
+
+=== PHASE 3 DONE ===

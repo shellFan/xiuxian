@@ -1,0 +1,123 @@
+{
+ "mode": "loop",
+ "startedAt": "2026-11-28T18:12:56.134Z",
+ "pages": [],
+ "consoleErrors": [],
+ "loop": [
+  {
+   "name": "character-ready",
+   "ok": true,
+   "detail": "已有角色或创建完成"
+  },
+  {
+   "name": "workday-ready",
+   "ok": true,
+   "detail": "{\"finalClock\":{\"weekend\":false,\"working\":true,\"hour\":9,\"minute\":19,\"weekday\":1},\"steps\":62}"
+  },
+  {
+   "name": "task-work-mode",
+   "ok": true,
+   "detail": "SWITCHED"
+  },
+  {
+   "name": "task-start",
+   "ok": true,
+   "detail": "STARTED:每日签到"
+  },
+  {
+   "name": "merge-ui-exited",
+   "ok": true,
+   "detail": "mergeRecruit=0 合成格=0（V46：合成 UI 不挂载）"
+  },
+  {
+   "name": "cultivate",
+   "ok": true,
+   "detail": "OK"
+  },
+  {
+   "name": "cultivate-exp",
+   "ok": true,
+   "detail": "修为 24 → 24（修炼进入冷却，收益随后到账）"
+  },
+  {
+   "name": "battle-entry",
+   "ok": true,
+   "detail": "OK"
+  },
+  {
+   "name": "battle-build",
+   "ok": true,
+   "detail": "build_jvm"
+  },
+  {
+   "name": "battle-complete",
+   "ok": true,
+   "detail": "85s last=FINISHED {\"finished\":{\"wave\":4},\"live\":{\"phase\":\"FINISHED\",\"wave\":4,\"hp\":97}}"
+  },
+  {
+   "name": "task-claim",
+   "ok": true,
+   "detail": "开局领取 0 个 + 等待签到完成 304s（任务按真实墙钟计时）"
+  },
+  {
+   "name": "save-consistency",
+   "ok": true,
+   "detail": "before={\"career\":1,\"stone\":61,\"mode\":\"WORK\",\"exp\":298} after={\"career\":1,\"stone\":61,\"mode\":\"WORK\",\"exp\":298}"
+  },
+  {
+   "name": "ad-popup-ui",
+   "ok": true,
+   "detail": "{\"open\":true,\"closed\":true}"
+  }
+ ],
+ "creationTrace": [
+  "choice:industry:INTERNET",
+  "adv:advance",
+  "choice:direction:TECH_RND",
+  "adv:advance",
+  "choice:profession:JAVA_BACKEND",
+  "adv:advance",
+  "identity",
+  "adv:advance",
+  "choice:candidate:A",
+  "adv:advance",
+  "adv:advance",
+  "adv:finalize",
+  "onboarding:onboarding-skip",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE",
+  "adv:NONE"
+ ],
+ "finalPhase": {
+  "game": true,
+  "body": "11月29日 周日周末修仙实习牛马 · 炼气一层小师妹：“今天的修炼计划是——躺着。”🚨破事(1)飞剑任务晋升宗门设置"
+ },
+ "timeJump": {
+  "finalClock": {
+   "weekend": false,
+   "working": true,
+   "hour": 9,
+   "minute": 19,
+   "weekday": 1
+  },
+  "steps": 62
+ },
+ "battle": {
+  "durationSec": 85,
+  "lastPhase": "FINISHED",
+  "view": "{\"finished\":{\"wave\":4},\"live\":{\"phase\":\"FINISHED\",\"wave\":4,\"hp\":97}}"
+ }
+}

@@ -1,0 +1,26 @@
+[
+ {
+  "name": "v46-mobile-360",
+  "vw": 360,
+  "issues": [],
+  "firstScreen": null,
+  "navTabs": 5,
+  "screenshot": true
+ },
+ {
+  "name": "v46-mobile-390",
+  "vw": 390,
+  "issues": [],
+  "firstScreen": null,
+  "navTabs": 5,
+  "screenshot": true
+ },
+ {
+  "name": "v46-mobile-430",
+  "vw": 430,
+  "issues": [],
+  "firstScreen": null,
+  "navTabs": 5,
+  "screenshot": true
+ }
+]

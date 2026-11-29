@@ -22,9 +22,11 @@ assert.match(overlay, /class="ux-task-list"/, 'task renderer must provide a layo
 assert.match(overlay, /data-select-action=/, 'home must render the four action selector cards (§28)');
 assert.match(overlay, /data-detail-type=/, 'detail panel must expose its action type for regression tests (§87)');
 assert.match(overlay, /ux-topbar-shortcuts/, 'header must expose compact quick entries (§6)');
-// V9.0 五页架构:洞府/战斗/养成/挑战/任务,晋升并入洞府入口与挑战页;
-// 底部导航断言更新为"战斗/养成/挑战必须钉住",晋升入口由洞府入口宫格兜底。
-assert.match(overlay, /NAV_TABS = \[[^\]]*BATTLE[^\]]*GROWTH[^\]]*PROJECT/s, 'bottom navigation must pin 战斗/养成/挑战 (V9.0 五页架构)');
+// V46 五 Tab 定稿:洞府/修仙/战斗/任务/职场 —— 养成(员工/招募)并入职场页,
+// 挑战(卡牌 Boss)并入战斗页,MORE 功能并入职场页「更多功能」网格;
+// 底部导航断言更新为"修仙/战斗/任务/职场必须钉住",洞府保持首页职责。
+assert.match(overlay, /NAV_TABS = \[[^\]]*CULTIVATION[^\]]*BATTLE[^\]]*TASKS[^\]]*WORK/s, 'bottom navigation must pin 修仙/战斗/任务/职场 (V46 五 Tab 定稿)');
+assert.match(overlay, /function renderWorkPage/, 'work page must compose promotion/growth/more-grid (V46 职场页)');
 assert.match(overlay, /data-action="mode" data-mode="CULTIVATION"|修炼一次/, 'cultivation entry must live on the home action cards (§52 重做)');
 
 console.log('pc overlay layout tests passed');

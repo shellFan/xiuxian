@@ -1,0 +1,26 @@
+--- snapshot() test ---
+THREW: Cannot read properties of undefined (reading 'salary')
+TypeError: Cannot read properties of undefined (reading 'salary')
+    at r.getBreakdown (http://127.0.0.1:59027/assets/main/index.js:151:917)
+    at r.getSalaryEfficiency (http://127.0.0.1:59027/assets/main/index.js:151:1104)
+    at i.snapshot (http://127.0.0.1:59027/assets/main/index.js:133:4215)
+    at <anonymous>:6:19
+    at <anonymous>:10:5
+
+--- readHUD equivalent ---
+THREW: Cannot read properties of undefined (reading 'salary')
+
+--- UI overlay internal state ---
+{"overlayExists":true,"bodyExists":true,"bodyHTML":"<div class=\"ux-tabs\"><button class=\"ux-tab\" data-tasktab=\"WORK\">今日工作</button><button class=\"ux-tab ux-tab--active\" data-tasktab=\"DAILY\">今日工作·日常</button><button class=\"ux-tab\" data-tasktab=\"CULTIVATION\">修仙支线</button><button class=\"ux-tab\" data-tasktab=\"EVENT\">临时塞活</button></div><div class=\"ux-task-li","currentNav":"TASKS"}
+
+--- Force re-render HOME ---
+CLICKED_HOME
+
+--- Console capture ---
+[]
+
+--- Check UI refresh mechanism ---
+{"hasUIOverlay":false,"hasV59F":true,"facadeSubscribe":false,"facadeSnapshot":true}
+
+--- Console after HOME click ---
+["WARN: [UI] readHUD: TypeError: Cannot read properties of undefined (reading 'salary')","WARN: [UI] readHUD: TypeError: Cannot read properties of undefined (reading 'salary')","WARN: [UI] readHUD: TypeError: Cannot read properties of undefined (reading 'salary')"]

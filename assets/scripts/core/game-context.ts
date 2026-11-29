@@ -312,6 +312,8 @@ export class GameContext {
     });
     this.cultivation = new CultivationService(this, {
       mergeRewards: options.cultivationRewards ?? this.configService.economy.cultivationRewards ?? [5, 10, 20, 40, 80],
+      /* V10.1 移植 gameplay-v2 78115a0：暴击 RNG 走上下文随机源，保证种子确定性 */
+      rng: options.randomProvider ? () => options.randomProvider!.next() : undefined,
     });
     this.career = new CareerService(this);
     this.rewardProvider = options.rewardProvider ?? new MockRewardProvider();

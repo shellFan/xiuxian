@@ -30,3 +30,6 @@ tests/.compiled/
 
 # Cocos .meta files MUST be tracked (required for scene/prefab references)
 !assets/**/*.metatmp/
+
+# Oversized third-party installer (local only, exceeds GitHub 100MB file limit)
+ai/work/CocosCreator-v3.8.4-win.zip

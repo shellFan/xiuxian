@@ -1,0 +1,92 @@
+=== PLAYTEST PHASE 2: ACTIONS ===
+
+--- A. BATTLE STATE ---
+"null"
+Finished battle: {"runId":"run_mvax9kcp_4b8","source":"INCIDENT","linkedTaskId":null,"linkedIncidentId":"inc_mvau3myf_2vn","buildId":"build_jvm","night":false,"dayIndex":3,"status":"VICTORY","wave":5,"waveTotal":5,"playerHp":16,"playerMaxHp":157,"shield":0,"attack":20,"intervalSec":1,"critChance":0.0576,"level":5,"exp":25,"expNext":150,"skills":["skill_gc"],"skillLevels":{"skill_gc":1},"evolvedSkills":[],"synergies":[],"skillOffers":["up:skill_gc","skill_null_sword","skill_thread_clone"],"skillOfferKind":"skill","enemies":[{"uid":"boss_oom_lord_gor3","defId":"boss_oom_lord","name":"OOM魔尊","tier":"BOSS","hp":0,"maxHp":420,"attack":21,"intervalSec":1.7600000000000002,"attackTimer":1.7,"timers":{"SUMMON":7.649999999999999,"HP_DRAIN":4.25,"P2_SUMMON":1.7},"telegraphed":{"SUMMON":true,"HP_DRAIN":false},"revived":0,"phase2Active":true},{"uid":"mon_thread_leak_8dx3","defId":"mon_thread_leak","name":"线程泄漏怪","tier":"NORMAL","hp":0,"maxHp":40,"attack":6,"intervalSec":1.3,"attackTimer":0.85,"mechanic":"SUMMON_SMALL","timers":{},"telegraphed":{},"revived":0},{"uid":"mon_thread_leak_fe1v","defId":"mon_thread_leak","name":"线程泄漏怪","tier":"NORMAL","hp":0,"maxHp":40,"attack":6,"intervalSec":1.3,"attackTimer":0,"mechanic":"SUMMON_SMALL","timers":{},"telegraphed":{},"revived":0}],"kills":12,"loot":{"materials":{"mat_page":1,"mat_spirit_energy":2,"mat_stone_fragment":2,"mat_code_fragment":1,"mat_server_dust":2},"equipment":["eq_heap_amulet","eq_deadlock_ring"],"spiritStones":48,"expGained":267},"bossDrops":[],"lockedSkill":null,"lockedSeconds":0,"blindSeconds":0,"slowedSeconds":0,"slowedMul":1,"runSeconds":57,"immuneReadyAt":0,"usedRevive":false,"rewardsClaimed":true,"replayOf":null,"log":["击杀 OOM魔尊（+100 修为）","升级！Lv5（选择新技能）","线程泄漏怪 对你造成 6 伤害","你对线程泄漏怪造成 24 伤害","线程泄漏怪 对你造成 6 伤害","你对线程泄漏怪造成 24 伤害","击杀 线程泄漏怪（+12 修为）","你对线程泄漏怪造成 24 伤害","线程泄漏怪 对你造成 6 伤害","你对线程泄漏怪造成 24 伤害","击杀 线程泄漏怪（+12 修为）","项目交付！Boss 已被超度。"]}
+
+--- B. PROMOTION ---
+"{\"allowed\":false,\"reason\":\"KPI_INCOMPLETE\"}"
+
+--- C. WORK MODE ---
+Current mode: "SOCIAL"
+Cooldown: 0
+
+--- D. TASKS ---
+"[{\"taskId\":\"task_paid_fish\",\"taskType\":\"DAILY\",\"name\":\"带薪摸鱼\",\"description\":\"合理摸鱼，恢复状态\",\"durationSeconds\":1800,\"startedAt\":1791811942123,\"rewardSalary\":10,\"rewardCultivation\":5,\"rewardSpiritStones\":0,\"rewardPerformance\":0,\"rewardMind\":15,\"completed\":true,\"claimed\":false,\"runtimeSeed\":3452194295,\"runtimeEventIds\":[\"ms_task_java_01\",\"pj_java_19\"],\"runtimeStage\":\"ACTIVE\",\"runtimePausedSeconds\":0,\"runtimeAddedSeconds\":0,\"runtimeReducedSeconds\":0,\"interruptionCount\":2,\"foreground\":true},{\"taskId\":\"task_fix_bug\",\"taskType\":\"DAILY\",\"name\":\"修复线上登录异常\",\"description\":\"紧急修复生产环境问题，可能触发线上事故\",\"durationSeconds\":7200,\"startedAt\":1791811943740,\"rewardSalary\":90,\"rewardCultivation\":40,\"rewardSpiritStones\":0,\"rewardPerformance\":18,\"rewardMind\":-5,\"completed\":true,\"claimed\":false,\"runtimeSeed\":5594677,\"runtimeEventIds\":[],\"runtimeNextTriggerProgress\":17,\"runtimeStage\":\"ACTIVE\",\"runtimePausedSeconds\":0,\"runtimeAddedSeconds\":0,\"runtimeReducedSeconds\":0,\"interruptionCount\":0,\"foreground\":false},{\"taskId\":\"task_daily_report\",\"taskType\":\"DAILY\",\"name\":\"写日报\",\"description\":\"把今天的摸鱼写成「阶段性成果」\",\"durationSeconds\":1200,\"startedAt\":1791811944470,\"rewardSalary\":20,\"rewardCultivation\":10,\"rewardSpiritStones\":0,\"rewardPerformance\":6,\"rewardMind\":0,\"completed\":true,\"claimed\":false,\"runtimeSeed\":3949199032,\"runtimeEventIds\":[],\"runtimeStage\":\"ACTIVE\",\"runtimePausedSeconds\":0,\"runtimeAddedSeconds\":0,\"runtimeReducedSeconds\":0,\"interruptionCount\":0,\"foreground\":false}]"
+Assigned: {"top":[],"openCount":0,"all":[]}
+
+--- E. CRAFT ---
+Materials: {"cons_coffee":2,"mat_spirit_energy":4,"mat_keycap":5,"mat_server_dust":4,"mat_page":2,"mat_bug_crystal":4,"mat_code_fragment":2,"mat_stone_fragment":2}
+Recipes: [{"id":"pill_juqi","name":"聚气丹","description":"修为+50，入门丹药","costCultivation":100,"costSpiritStones":0,"effect":{"cultivation":50},"unlockCareerLevel":1,"maxCraftCount":0},{"id":"pill_huichun","name":"回春丹","description":"道心+50，恢复状态","costCultivation":150,"costSpiritStones":3,"effect":{"mind":50},"unlockCareerLevel":1,"maxCraftCount":0},{"id":"page_gongfa","name":"初级功法残页","description":"参悟后修为+400","costCultivation":500,"costSpiritStones":10,"effect":{"cultivation":400},"unlockCareerLevel":2,"maxCraftCount":0},{"id":"pill_lingshen","name":"灵参丹","description":"修为+50，入门丹药","costCultivation":100,"costSpiritStones":0,"effect":{"cultivation":50},"unlockCareerLevel":1,"maxCraftCount":0},{"id":"pill_juling","name":"聚灵丹","description":"修为+200，中级丹药","costCultivation":500,"costSpiritStones":10,"effect"
+
+--- F. HOME (V59f) ---
+Home snapshot: {"work":{"professionId":"JAVA_BACKEND","professionName":"Java后端","dayIndex":4,"weekday":5,"weekdayName":"周五","isWeekend":false,"clockText":"21:51","countdownMs":0,"workState":"OVERTIME","workStateText":"加班中","workMode":"SOCIAL","workModeText":"社交划水中","currentTask":{"taskId":"task_paid_fish","name":"带薪摸鱼","description":"合理摸鱼，恢复状态","progressPct":100,"completed":true,"rewardText":"¥10 · 修为+5","claimable":true},"openTaskCount":3,"todayEarned":0,"todayCultivation":0,"salaryBalance":0,"fatigue":4,"onboardingTask":null},"goals":[{"kind":"WORK","title":"完成 2 个工作任务","description":"连续接活才是合格牛马","progress":0,"target":2,"completed":false,"claimed":false,"reward":{"salary":80,"cultivation":20,"mind":0}},{"kind":"GROWTH","title":"获得 2 次真实成长","description":"修炼点击、任务修为、战斗都算","progress":0,"target":2,"completed":false,"claimed":false,"reward":{"salary":30,"cultivation":45,"mind":0}},{"kind":"LIFE","title":"执行 2 次生活/社交行为","description":"生活也是修仙的一部分","progress":0,"target":2,"completed":false,"claimed":false,
+Home goals: [{"kind":"WORK","title":"完成 2 个工作任务","description":"连续接活才是合格牛马","progress":0,"target":2,"completed":false,"claimed":false,"reward":{"salary":80,"cultivation":20,"mind":0}},{"kind":"GROWTH","title":"获得 2 次真实成长","description":"修炼点击、任务修为、战斗都算","progress":0,"target":2,"completed":false,"claimed":false,"reward":{"salary":30,"cultivation":45,"mind":0}},{"kind":"LIFE","title":"执行 2 次生活/社交行为","description":"生活也是修仙的一部分","progress":0,"target":2,"completed":false,"claimed":false,"reward":{"salary":20,"cultivation":10,"mind":12}}]
+Home life options: [{"kind":"COFFEE","label":"喝咖啡","icon":"☕","price":18,"effectText":"疲劳 -12","used":0,"remaining":3,"affordable":false,"available":false,"reason":"余额不足（还差 ¥18）"},{"kind":"MILK_TEA","label":"喝奶茶","icon":"🧋","price":16,"effectText":"道心 +8","used":0,"remaining":2,"affordable":false,"available":false,"reason":"余额不足（还差 ¥16）"},{"kind":"LUNCH","label":"吃午餐","icon":"🍜","price":25,"effectText":"疲劳 -8，道心 +5","used":0,"remaining":1,"affordable":false,"available":false,"reason":"余额不足（还差 ¥25）"},{"kind":"SNACK","label":"吃零食","icon":"🍪","price":8,"effectText":"道心 +3","used":0,"remaining":3,"affordable":false,"available":false,"reason":"余额不足（还差 ¥8）"},{"kind":"DINNER","label":"下班聚餐","icon":"🍲","price":68,"effectText":"道心 +15","used":0,"remaining":1,"affordable":false,"available":false,"reason":"余额不足（还差 
+Home next action: {"id":"CLAIM_TASK","icon":"🎁","text":"「带薪摸鱼」已完成","sub":"奖励躺在任务页等你领","btn":"去领取","page":"TASKS","command":null,"commandArg":null}
+Home today work: {"professionId":"JAVA_BACKEND","professionName":"Java后端","dayIndex":4,"weekday":5,"weekdayName":"周五","isWeekend":false,"clockText":"21:51","countdownMs":0,"workState":"OVERTIME","workStateText":"加班中","workMode":"SOCIAL","workModeText":"社交划水中","currentTask":{"taskId":"task_paid_fish","name":"带薪摸鱼","description":"合理摸鱼，恢复状态","progressPct":100,"completed":true,"rewardText":"¥10 · 修为+5","claimable":true},"openTaskCount":3,"todayEarned":0,"todayCultivation":0,"salaryBalance":0,"fatigue":4,"onboardingTask":null}
+
+--- G. FATIGUE ---
+"4"
+
+--- H. CULTIVATION ---
+Cultivation cooldown: 0
+
+--- I. KPI ---
+KPI: {"careerLevel":1,"items":[{"type":"WORK_SECONDS","target":7200,"progress":0,"completed":false,"description":"累计工作 2 小时"},{"type":"CULTIVATION","target":100,"progress":6,"completed":false,"description":"修为达到 100"},{"type":"TASK_DONE","target":3,"progress":0,"completed":false,"description":"完成任务 3 次"}],"allCompleted":false}
+
+--- J. EQUIPMENT ---
+Equipped: {"DESK":"eq_mech_keyboard"}
+Owned: ["eq_mech_keyboard","eq_exec_plan","eq_heap_amulet","eq_deadlock_ring"]
+
+--- K. INCIDENT ---
+Incident: {"active":null,"recent":[{"id":"inc_mvau3myf_2vn","type":"BAD_DEPLOY","severity":"S1","dayIndex":2,"createdAt":1792147082487,"status":"RECOVERED","forcedRelease":false,"riskConfirmed":false,"mitigationSeconds":5400,"summary":"项目副本修复完成"}],"risk":0}
+Pending dungeon: null
+
+--- L. BOARD ---
+Board: null
+
+--- M. V2 SHOP ---
+Shop: [{"item":{"itemId":"mat_lingcao","price":20,"stock":3},"name":"灵草","sold":false},{"item":{"itemId":"mat_coffee_bean","price":15,"stock":4},"name":"咖啡豆","sold":false},{"item":{"itemId":"mat_print_paper","price":10,"stock":5},"name":"打印纸","sold":false},{"item":{"itemId":"mat_stone_fragment","price":8,"stock":6},"name":"灵石碎片","sold":false},{"item":{"itemId":"mat_page","price":25,"stock":3},"name":"功法残页","sold":false},{"item":{"itemId":"mat_meeting_notes","price":12,"stock":3},"name":"会议纪要","sold":f
+
+--- N. OFFLINE ---
+Offline preview: [object Object]
+
+--- O. MIND ---
+Mind efficiency: 1
+Inner demon: {"value":1,"active":[]}
+
+--- P. SECT ---
+Sect: undefined
+
+--- Q. TALENT ---
+Talent: undefined
+
+--- R. FRIENDS ---
+Friends: {"friends":[{"id":"friend_1","name":"小明","sectName":"大厂宗","careerLevel":8,"careerName":"Lv8","cultivationExp":721,"lastOnline":1792116188737,"isOnline":false,"giftSent":false,"giftReceived":true},{"id":"friend_2","name":"小红","sectName":"外企宗","careerLevel":1,"careerName":"Lv1","cultivationExp":156,"lastOnline":1792129448188,"isOnline":false,"giftSent":false,"giftReceived":false},{"id":"friend_3","name":"老王","sectName":"私企宗","careerLevel":8,"careerName":"Lv8","cultivationExp":1082,"lastOnline":179
+
+--- S. WEEKLY ---
+Weekly: {"weekIndex":1,"workMinutes":0,"overtimeMinutes":6,"freeOvertimeMinutes":0,"fishingMinutes":0,"cultivationMinutes":0,"salary":0,"plannedTasks":4,"doneTasks":0,"unplannedTasks":0,"projectLines":[],"bossKills":3,"epicLoot":3,"blamedCount":0,"blameReturned":0,"ontimeDays":2,"ontimeTarget":5,"weekTitle":"《屠龙勇士》","goals":[{"goalId":"wg_evidence","name":"收集 2 份证据","type":"EVIDENCE_COUNT","target":2,"progress":1,"done":false,"rewardDesc":"职业经验 +40"},{"goalId":"wg_project_stage","name":"推进 2 个项目阶段","type":"PROJECT_STAGE","target":2,"progress":0,"done":false,"rewardDesc":"职业经验 +60"},{"goalId":"wg_loot","name":"获得 3 件新装备","type":"LOOT_COUNT","target":3,"progress":3,"done":true,"rewardDesc":"职业经验 +40"}],"nextWeekHooks":["祖传后台系统的监控曲线最近有点不对劲。","产品真君又攒了一份『小』需求。"]}
+Week theme: {"dayIndex":4,"dayOfWeek":4,"theme":"线上事故"}
+
+--- T. BURNOUT ---
+Burnout: {"state":"NORMAL","stateName":"状态正常","score":1,"advice":"状态在线，牛马也要讲武德。","daysInState":3}
+
+--- U. TECH DEBT ---
+Tech debt: {"levels":{"ops":3},"average":0}
+
+--- V. EVIDENCE ---
+Evidence: [{"id":"ev_REQUIREMENT_DOC_mv5anlbj_1zx","type":"REQUIREMENT_DOC","label":"产品需求文档","dayIndex":1,"createdAt":1791812090287},{"id":"ev_TEST_REPORT_mvax9p17_546","type":"TEST_REPORT","label":"测试环境配置漂移证明","dayIndex":3,"createdAt":1792152403963}]
+
+--- W. SCREENSHOTS ---
+  [screenshot] playtest-02-actions.png
+
+--- X. UI INTERACTION TEST ---
+  [screenshot] playtest-03-tasks-tab.png
+  [screenshot] playtest-03-project-tab.png
+  [screenshot] playtest-03-craft-tab.png
+  [screenshot] playtest-03-messenger-btn.png
+  [screenshot] playtest-03-pending-btn.png
+Tab clicks: {"tasks-tab":"CLICKED","project-tab":"CLICKED","craft-tab":"NOT_FOUND","messenger-btn":"NOT_FOUND","pending-btn":"NOT_FOUND"}
+
+=== PHASE 2 DONE ===

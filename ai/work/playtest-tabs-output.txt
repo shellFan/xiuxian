@@ -1,0 +1,219 @@
+=== TAB-BY-TAB UI DUMP ===
+
+
+======== TAB: HOME ========
+Click: CLICKED
+--- Text ---
+⏳
+加载中...
+正在唤醒游戏数据
+--- Buttons ---
+
+
+======== TAB: TASKS ========
+Click: CLICKED
+--- Text ---
+今日工作
+今日工作·日常
+修仙支线
+临时塞活
+写日报
+把今天的摸鱼写成「阶段性成果」
+💧
+修为
++10
+💰
+工资
++20
+📈
+绩效
++6
+开始
+20分钟
+修复线上登录异常
+紧急修复生产环境问题，可能触发线上事故
+💧
+修为
++40
+💰
+工资
++90
+📈
+绩效
++18
+☯
+道心
+-5
+开始
+2小时0分钟
+带薪摸鱼
+合理摸鱼，恢复状态
+💧
+修为
++5
+💰
+工资
++10
+☯
+道心
++15
+开始
+30分钟
+参加无效会议
+听不懂但开完的会议，结论是下次再讨论
+💰
+工资
++15
+📈
+绩效
++10
+☯
+道心
+-10
+开始
+1小时0分钟
+📅
+每日签到
+签到领灵石（QUICK）
+💧
+修为
++5
+💰
+工资
++10
+💎
+灵石
++2
+开始
+5分钟
+📅
+修炼日常
+打坐调息 15 分钟
+💧
+修为
++40
+💰
+工资
++5
+💎
+灵石
++1
+开始
+15分钟
+📅
+日报周报
+周报是日报的套娃
+💧
+修为
++8
+💰
+工资
++22
+开始
+25分钟
+📅
+需求文档确认
+让产品在群里白纸黑字确认一遍（SHORT）
+💧
+修为
++8
+💰
+工资
++18
+📈
+绩效
++6
+开始
+20分钟
+--- Buttons ---
+今日工作 | 今日工作·日常 | 修仙支线 | 临时塞活 | 开始 [action=start] | 开始 [action=start] | 开始 [action=start] | 开始 [action=start] | 开始 [action=start] | 开始 [action=start] | 开始 [action=start] | 开始 [action=start]
+
+======== TAB: PROJECT ========
+Click: CLICKED
+--- Text ---
+⚔️ 项目攻坚
+以 Build 迎战五波推进：普通 → 精英 → Boss。Boss 胜利自动完成当前待办，掉落材料与法宝。
+夜班（22:00 后）掉落加成，代价是第二天更难起床。
+选择 Build 进入项目
+--- Buttons ---
+选择 Build 进入项目 [action=projectEntry]
+
+======== TAB: CULTIVATION ========
+Click: CLICKED
+--- Text ---
+⏳
+加载中...
+--- Buttons ---
+
+
+======== TAB: PROMOTION ========
+Click: CLICKED
+--- Text ---
+⏳
+加载中...
+--- Buttons ---
+
+
+======== TAB: MORE ========
+Click: CLICKED
+--- Text ---
+📖
+功法
+主修与辅助 Build
+🎽
+法宝
+三槽职场法宝
+🧑‍🤝‍🧑
+人际
+六位核心NPC关系
+🧪
+合成
+丹药与功法炼制
+⚔️
+宗门
+选择你的流派
+🏆
+排行榜
+修为职级大比拼
+👥
+好友
+拜访好友赠灵石
+📜
+成就
+职场修仙履历
+🧙
+职业
+职业等级与Build
+💼
+生涯
+牛马档案·团队·公司
+📚
+图鉴
+怪物·Boss·装备·事件
+🌇
+结算
+今日下班结算
+⚙️
+设置
+音效与存档
+—— 白天上班，晚上修仙，上班也是渡劫 ——
+《牛马修仙传》Web V1
+--- Buttons ---
+📖功法主修与辅助 Build [action=goto] | 🎽法宝三槽职场法宝 [action=goto] | 🧑‍🤝‍🧑人际六位核心NPC关系 [action=goto] | 🧪合成丹药与功法炼制 [action=goto] | ⚔️宗门选择你的流派 [action=goto] | 🏆排行榜修为职级大比拼 [action=goto] | 👥好友拜访好友赠灵石 [action=goto] | 📜成就职场修仙履历 [action=goto] | 🧙职业职业等级与Build [action=goto] | 💼生涯牛马档案·团队·公司 [action=goto] | 📚图鉴怪物·Boss·装备·事件 [action=goto] | 🌇结算今日下班结算 [action=goto] | ⚙️设置音效与存档 [action=goto]
+
+======== MORE TAB SUB-ITEMS ========
+📖功法主修与辅助 Build [page=techniques]
+🎽法宝三槽职场法宝 [page=equipment]
+🧑‍🤝‍🧑人际六位核心NPC关系 [page=npc]
+🧪合成丹药与功法炼制 [page=craft]
+⚔️宗门选择你的流派 [page=sect]
+🏆排行榜修为职级大比拼 [page=leaderboard]
+👥好友拜访好友赠灵石 [page=friends]
+📜成就职场修仙履历 [page=achievements]
+🧙职业职业等级与Build [page=profession]
+💼生涯牛马档案·团队·公司 [page=career]
+📚图鉴怪物·Boss·装备·事件 [page=codex]
+🌇结算今日下班结算 [page=settlement]
+⚙️设置音效与存档 [page=settings]
+
+=== DONE ===
